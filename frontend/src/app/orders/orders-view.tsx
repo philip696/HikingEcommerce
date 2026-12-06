@@ -62,7 +62,7 @@ export function OrdersView() {
         state.checkouts.map((group) => (
           <section key={group.checkoutId} aria-labelledby={`order-${group.checkoutId}`} className="flex flex-col gap-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-              <h2 id={`order-${group.checkoutId}`} className="text-lg">
+              <h2 id={`order-${group.checkoutId}`} className="font-sans text-lg font-semibold tracking-[-0.01em]">
                 Order <span className="tabular">{group.checkoutId}</span>
               </h2>
               <p className="text-sm text-muted">{formatDate(group.createdAt)}</p>

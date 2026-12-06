@@ -2,7 +2,7 @@ const STAR = "M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7
 
 type Props = { rating: number; size?: "sm" | "md" };
 
-/** Pine for filled stars (rating rounded to the nearest star), hairline outline for empty. */
+/** Ink for filled stars (rating rounded to the nearest star), hairline outline for empty. */
 export function Stars({ rating, size = "sm" }: Props) {
   const box = size === "sm" ? "size-3.5" : "size-5";
   const filled = Math.round(Math.max(0, Math.min(5, rating)));

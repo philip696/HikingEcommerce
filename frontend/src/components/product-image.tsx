@@ -20,9 +20,11 @@ type Props = {
   id: string;
   category?: string;
   className?: string;
+  /** Extra classes for the photo, for example a hover zoom inside a tile. */
+  imageClassName?: string;
 };
 
-export function ProductImage({ src, alt, id, category = "", className = "" }: Props) {
+export function ProductImage({ src, alt, id, category = "", className = "", imageClassName = "" }: Props) {
   const tint = tintFor(id);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   if (src && src !== failedSrc) {
@@ -37,7 +39,7 @@ export function ProductImage({ src, alt, id, category = "", className = "" }: Pr
           loading="lazy"
           decoding="async"
           onError={() => setFailedSrc(src)}
-          className="size-full object-contain p-[8%] mix-blend-multiply"
+          className={`size-full object-contain p-[8%] mix-blend-multiply ${imageClassName}`}
         />
       </div>
     );

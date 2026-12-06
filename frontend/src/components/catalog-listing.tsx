@@ -50,7 +50,7 @@ function FilterColumn({ basePath, params, categories }: Pick<Props, "basePath" |
   return (
     <aside aria-label="Filters" className="flex flex-col gap-7">
       <nav aria-labelledby="category-filter" className="flex flex-col gap-1">
-        <h2 id="category-filter" className="mb-1 text-base">
+        <h2 id="category-filter" className="mb-1 font-sans text-base font-semibold tracking-[-0.01em]">
           Category
         </h2>
         <Link
@@ -77,7 +77,7 @@ function FilterColumn({ basePath, params, categories }: Pick<Props, "basePath" |
       </nav>
 
       <form action={basePath} className="flex flex-col gap-3">
-        <h2 className="text-base">Price</h2>
+        <h2 className="font-sans text-base font-semibold tracking-[-0.01em]">Price</h2>
         {params.q && <input type="hidden" name="q" value={params.q} />}
         {params.category && <input type="hidden" name="category" value={params.category} />}
         {params.sort && <input type="hidden" name="sort" value={params.sort} />}

@@ -29,7 +29,7 @@ type ColumnProps = { id: string; title: string; className?: string; children: Re
 function Column({ id, title, className = "", children }: ColumnProps) {
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
-      <h2 id={id} className="text-base font-semibold tracking-[-0.01em] text-ink">
+      <h2 id={id} className="font-sans text-base font-semibold tracking-[-0.01em] text-ink">
         {title}
       </h2>
       {children}

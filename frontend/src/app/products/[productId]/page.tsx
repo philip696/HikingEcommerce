@@ -63,7 +63,7 @@ async function ProductDetail({ params }: { params: PageProps<"/products/[product
 
           {specs.length > 0 && (
             <section aria-labelledby="specs-heading" className="flex flex-col gap-2">
-              <h2 id="specs-heading" className="text-lg">
+              <h2 id="specs-heading" className="font-sans text-lg font-semibold tracking-[-0.01em]">
                 Specs
               </h2>
               <dl className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-6">
