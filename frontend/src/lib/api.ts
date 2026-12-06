@@ -1,4 +1,4 @@
-// The one typed client for the Switchback API. Works in server and client
+// The one typed client for the shop API. Works in server and client
 // components; signed-in calls attach the Cognito ID token.
 
 import { assertConfigured, config } from "./config";

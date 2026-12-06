@@ -10,12 +10,12 @@ const linkClass = "inline-flex min-h-11 items-center text-muted hover:text-ink";
 
 // Placeholder store contact details for the demo. Replace with real ones.
 const STORE = {
-  name: "Switchback Outfitters",
+  name: "Rinjani Outfitters",
   street: "48 Trailhead Road",
   city: "Pine Hollow, CO 80000",
   phoneDisplay: "+1 (555) 010-0142",
   phoneHref: "tel:+15550100142",
-  mail: "hello@switchback.example",
+  mail: "hello@rinjani.example",
 } as const;
 
 const STORE_DETAILS = [
@@ -115,7 +115,7 @@ export function SiteFooter() {
       </div>
 
       <div className="flex flex-col gap-1 border-t border-hairline py-6 text-sm text-muted sm:flex-row sm:justify-between sm:gap-6">
-        <p>Switchback is a demo store. Payments are simulated and no real money moves.</p>
+        <p>Demo shop. Payments are simulated and no card is charged.</p>
         <p>&copy; {STORE.name}</p>
       </div>
     </footer>

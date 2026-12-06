@@ -1,29 +1,26 @@
 import Link from "next/link";
 
-/** The switchback mark: a trail zig-zagging up a slope. The checkout trail reuses it. */
-export function SwitchbackMark({ className = "" }: { className?: string }) {
+/** The crater mark path: a mountain with a dip in the summit, in a 32 by 28 box. */
+export const CRATER_PATH = "M3 25 L11 9 L15 15 L19 15 L23 9 L29 25";
+
+/** The Rinjani crater mark, a single ink stroke. */
+export function CraterMark({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 28 28" aria-hidden="true" className={className} fill="none">
-      <path
-        d="M5 23 H19 L9 16 H21 L12 9 H20"
-        stroke="currentColor"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="20" cy="6" r="2.2" fill="currentColor" />
+    <svg viewBox="0 0 32 28" aria-hidden="true" className={className} fill="none">
+      <path d={CRATER_PATH} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
-export function Logo() {
+/** Crater mark and the "Rinjani" wordmark in the serif, linking home. */
+export function Logo({ className = "" }: { className?: string }) {
   return (
     <Link
       href="/"
-      className="inline-flex min-h-11 items-center gap-1.5 text-[1.15rem] font-bold tracking-[-0.03em] text-ink sm:gap-2 sm:text-[1.3rem]"
+      className={`inline-flex min-h-11 shrink-0 items-center gap-2 font-serif text-[1.75rem] leading-none tracking-[-0.02em] text-ink sm:text-[2rem] ${className}`}
     >
-      <SwitchbackMark className="size-6 text-pine sm:size-7" />
-      Switchback
+      <CraterMark className="h-7 w-8 text-ink" />
+      Rinjani
     </Link>
   );
 }

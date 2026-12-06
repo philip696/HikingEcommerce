@@ -1,8 +1,12 @@
-# Switchback
+# Rinjani
 
 A demo marketplace for hiking gear. Each brand has its own store and catalog.
 Anyone can browse; signed-in shoppers keep a cart, write reviews and check
 out. Payments are simulated and no real money moves.
+
+The shop was first called Switchback. Infrastructure names keep the old name
+(the stack `switchback` used below and the Cognito app client
+`switchback-web`), so existing deployments keep working.
 
 Checkout runs the existing AWS order workflow (validate, create, check
 inventory, simulate payment, confirm, notify) once per cart line.

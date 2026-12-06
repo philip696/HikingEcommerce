@@ -90,8 +90,8 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </button>
       </form>
       <p className="text-muted">
-        {isSignUp ? "Already have an account? " : "New to Switchback? "}
-        <Link href={`${other}${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-pine underline">
+        {isSignUp ? "Already have an account? " : "New to Rinjani? "}
+        <Link href={`${other}${next !== "/" ? `?next=${encodeURIComponent(next)}` : ""}`} className="font-semibold text-ink underline">
           {isSignUp ? "Sign in" : "Create an account"}
         </Link>
       </p>
