@@ -2,14 +2,13 @@
 
 // The 3D backdrop. Loaded with a dynamic import after the store has rendered,
 // so three.js never blocks the page. Renders on demand: only while the smoothed
-// scroll progress moves, plus a short tail so the stride settles.
+// scroll progress moves, plus a short tail so the stride settles. Reduced
+// motion never loads this file: it gets the still illustration instead.
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import type { PerspectiveCamera } from "three";
 
-import { STATIC_PROGRESS } from "../config";
-import { publishHikerAnchor } from "../hiker-anchor";
 import { subscribeProgress } from "../scroll-progress";
 
 import { createSceneController } from "./scene-controller";
@@ -19,7 +18,6 @@ const MAX_FRAME_SECONDS = 0.1;
 const DESKTOP_DPR = 1.5;
 
 export type MountainSceneProps = {
-  readonly reducedMotion: boolean;
   readonly onReady: () => void;
   readonly onLost: () => void;
 };
@@ -31,11 +29,11 @@ type Live = {
   readonly lastMove: number;
 };
 
-function Climb({ reducedMotion, onReady }: Pick<MountainSceneProps, "reducedMotion" | "onReady">) {
+function Climb({ onReady }: Pick<MountainSceneProps, "onReady">) {
   const controller = useMemo(() => createSceneController(), []);
   const scene = useThree((state) => state.scene);
   const invalidate = useThree((state) => state.invalidate);
-  const live = useRef<Live>({ progress: STATIC_PROGRESS, speed: 0, footerOverlap: 0, lastMove: 0 });
+  const live = useRef<Live>({ progress: 0, speed: 0, footerOverlap: 0, lastMove: 0 });
   const ready = useRef(false);
 
   useEffect(() => {
@@ -43,21 +41,18 @@ function Climb({ reducedMotion, onReady }: Pick<MountainSceneProps, "reducedMoti
     return () => controller.detach(scene);
   }, [controller, scene]);
 
-  useEffect(() => {
-    if (reducedMotion) {
-      live.current = { progress: STATIC_PROGRESS, speed: 0, footerOverlap: 0, lastMove: 0 };
-      invalidate();
-      return;
-    }
-    return subscribeProgress(({ progress, speed, footerOverlap }) => {
-      live.current = { progress, speed, footerOverlap, lastMove: performance.now() };
-      invalidate();
-    });
-  }, [reducedMotion, invalidate]);
+  useEffect(
+    () =>
+      subscribeProgress(({ progress, speed, footerOverlap }) => {
+        live.current = { progress, speed, footerOverlap, lastMove: performance.now() };
+        invalidate();
+      }),
+    [invalidate],
+  );
 
   useFrame((state, delta) => {
     const { progress, speed, footerOverlap, lastMove } = live.current;
-    const head = controller.frame(
+    controller.frame(
       {
         progress,
         speed,
@@ -65,12 +60,10 @@ function Climb({ reducedMotion, onReady }: Pick<MountainSceneProps, "reducedMoti
         width: state.size.width,
         height: state.size.height,
         footerOverlap,
-        still: reducedMotion,
       },
       state.camera as PerspectiveCamera,
     );
-    publishHikerAnchor(head);
-    if (!reducedMotion && performance.now() - lastMove < TAIL_MS) state.invalidate();
+    if (performance.now() - lastMove < TAIL_MS) state.invalidate();
     if (!ready.current) {
       ready.current = true;
       queueMicrotask(onReady);
@@ -86,7 +79,7 @@ function Climb({ reducedMotion, onReady }: Pick<MountainSceneProps, "reducedMoti
   );
 }
 
-export default function MountainScene({ reducedMotion, onReady, onLost }: MountainSceneProps) {
+export default function MountainScene({ onReady, onLost }: MountainSceneProps) {
   const phone = useMemo(() => window.matchMedia("(max-width: 767px), (pointer: coarse)").matches, []);
   return (
     <Canvas
@@ -104,7 +97,7 @@ export default function MountainScene({ reducedMotion, onReady, onLost }: Mounta
         });
       }}
     >
-      <Climb reducedMotion={reducedMotion} onReady={onReady} />
+      <Climb onReady={onReady} />
     </Canvas>
   );
 }

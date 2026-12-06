@@ -1,64 +1,88 @@
-// Static backdrop for reduced capability: no WebGL, a weak device, Save-Data,
-// or a 3D load error. It is also what shows while the 3D scene loads.
+"use client";
+
+// The illustrated backdrop: shown with no WebGL, on a weak device, after a 3D
+// load error, with reduced motion, when the 3D flag is off, and while the 3D
+// scene loads. Flat layers in the scene palette. With `parallax`, the layers
+// sink at different speeds as the visitor climbs; the sky stays put.
+
+import { useEffect, useRef } from "react";
 
 import { SCENE_COLORS } from "./config";
-import type { ScreenPoint } from "./hiker-anchor";
+import { subscribeProgress } from "./scroll-progress";
 
-const VIEW_WIDTH = 1600;
-const VIEW_HEIGHT = 1000;
-/** Top of the SVG hiker's head in viewBox units (see the hiker group below). */
-const HIKER_HEAD = { x: 691, y: 790 };
+/** How far each layer sinks over the whole climb, in viewBox units. */
+const SINK = { far: 20, near: 60, ground: 110 } as const;
 
-/** Screen position of the SVG hiker's head for a full-viewport backdrop ("xMidYMax slice"). */
-export function svgHikerAnchor(width: number, height: number): ScreenPoint {
-  const scale = Math.max(width / VIEW_WIDTH, height / VIEW_HEIGHT);
-  return {
-    x: (width - VIEW_WIDTH * scale) / 2 + HIKER_HEAD.x * scale,
-    y: height - VIEW_HEIGHT * scale + HIKER_HEAD.y * scale,
-  };
+const FAR_RIDGE =
+  "M0 640 L140 590 L260 615 L420 540 L560 585 L700 545 L860 600 L1020 560 L1180 610 L1340 545 L1480 590 L1600 560 L1600 1400 L0 1400 Z";
+// Broad base, the left rim, the caldera dip with its lake, then the summit cone
+// on the right rim. The caldera sits right of the hero text on wide screens.
+const NEAR_RIDGE =
+  "M60 1400 L60 1000 L320 800 L560 640 L760 520 L860 450 L905 470 L930 506 L1090 506 L1120 470 L1160 380 L1210 270 L1250 300 L1340 420 L1470 600 L1600 760 L1600 1400 Z";
+const LAKE = "M934 506 L1086 506 L1074 519 L946 519 Z";
+const INNER_CONE = "M970 507 L994 489 L1006 494 L1022 507 Z";
+const SUMMIT_ASH = "M1173 348 L1210 270 L1250 300 L1280 340 L1246 332 L1214 350 Z";
+const TRAIL =
+  "M900 955 L1150 880 L960 815 L1180 750 L1020 690 L1220 620 L1130 560 L1260 495 L1185 430 L1250 360 L1210 274";
+const GROUND = "M0 950 L300 930 L620 958 L980 945 L1300 965 L1600 945 L1600 1400 L0 1400 Z";
+
+function Hiker() {
+  // Feet on the first leg of the trail, right of centre and still inside a phone's crop.
+  return (
+    <g transform="translate(990 928) scale(2.3)">
+      <line x1="-6" y1="-12" x2="-9" y2="0" stroke={SCENE_COLORS.pack} strokeWidth="0.9" />
+      <line x1="5" y1="-12" x2="8" y2="0" stroke={SCENE_COLORS.pack} strokeWidth="0.9" />
+      <rect x="-3.4" y="-8" width="2.6" height="8" rx="1" fill="#3A3C35" />
+      <rect x="0.8" y="-8" width="2.6" height="8" rx="1" fill="#3A3C35" />
+      <rect x="-8.5" y="-19" width="5.5" height="10" rx="1.5" fill={SCENE_COLORS.pack} />
+      <rect x="-4" y="-20" width="8" height="13" rx="3" fill={SCENE_COLORS.jacket} />
+      <circle cx="0.4" cy="-23.6" r="3.2" fill="#C9A88F" />
+    </g>
+  );
 }
 
-const TRAIL =
-  "M620 920 L700 820 L640 740 L780 680 L760 600 L1040 560 L840 500 L1080 450 L880 400 L1030 350 L925 300 L960 212";
+export function SvgMountain({ parallax }: { readonly parallax: boolean }) {
+  const far = useRef<SVGGElement>(null);
+  const near = useRef<SVGGElement>(null);
+  const ground = useRef<SVGGElement>(null);
 
-export function SvgMountain() {
+  useEffect(() => {
+    const layers = [
+      [far.current, SINK.far],
+      [near.current, SINK.near],
+      [ground.current, SINK.ground],
+    ] as const;
+    const place = (progress: number) =>
+      layers.forEach(([layer, sink]) => layer?.setAttribute("transform", `translate(0 ${(progress * sink).toFixed(1)})`));
+    if (!parallax) {
+      place(0);
+      return;
+    }
+    return subscribeProgress(({ progress }) => place(progress));
+  }, [parallax]);
+
   return (
     <svg
       viewBox="0 0 1600 1000"
       preserveAspectRatio="xMidYMax slice"
       className="absolute inset-0 h-full w-full"
       focusable="false"
+      data-mountain-illustration
     >
       <rect width="1600" height="1000" fill={SCENE_COLORS.skyMidday} />
-      <path
-        d="M0 620 L120 540 L230 590 L380 450 L520 560 L640 500 L760 560 L1120 470 L1260 540 L1400 430 L1520 520 L1600 480 L1600 1000 L0 1000 Z"
-        fill={SCENE_COLORS.rock}
-        opacity="0.45"
-      />
-      <path
-        d="M260 1000 L560 640 L700 560 L820 380 L900 250 L960 200 L1030 270 L1120 360 L1240 520 L1380 600 L1600 700 L1600 1000 Z"
-        fill={SCENE_COLORS.rock}
-      />
-      <path
-        d="M860 300 L900 250 L960 200 L1030 270 L1080 320 L1040 332 L1000 300 L965 338 L925 306 L890 332 Z"
-        fill={SCENE_COLORS.snow}
-      />
-      <path
-        d="M0 760 L180 690 L360 720 L520 640 L700 700 L860 620 L1040 690 L1200 640 L1400 720 L1600 680 L1600 1000 L0 1000 Z"
-        fill={SCENE_COLORS.forest}
-      />
-      <path
-        d="M0 860 L240 820 L520 870 L800 820 L1100 870 L1380 830 L1600 860 L1600 1000 L0 1000 Z"
-        fill={SCENE_COLORS.lowland}
-      />
-      <path d={TRAIL} fill="none" stroke={SCENE_COLORS.trail} strokeWidth="4" strokeLinejoin="round" />
-      <g transform="translate(690 832) scale(1.7)">
-        <rect x="-3.5" y="-7" width="2.5" height="7" fill="#36403D" />
-        <rect x="1" y="-7" width="2.5" height="7" fill="#36403D" />
-        <rect x="-9" y="-17" width="5.5" height="9" rx="1" fill={SCENE_COLORS.pack} />
-        <rect x="-4" y="-18" width="8" height="12" rx="3" fill={SCENE_COLORS.jacket} />
-        <circle cx="0.5" cy="-21.5" r="3.2" fill="#D8B49A" />
-        <line x1="4" y1="-11" x2="8" y2="0" stroke="#8A8F8C" strokeWidth="1" />
+      <g ref={far}>
+        <path d={FAR_RIDGE} fill={SCENE_COLORS.ridgeFar} />
+      </g>
+      <g ref={near}>
+        <path d={NEAR_RIDGE} fill={SCENE_COLORS.ridgeNear} />
+        <path d={SUMMIT_ASH} fill={SCENE_COLORS.ash} />
+        <path d={LAKE} fill={SCENE_COLORS.lake} />
+        <path d={INNER_CONE} fill={SCENE_COLORS.upperRock} />
+        <path d={TRAIL} fill="none" stroke={SCENE_COLORS.trail} strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round" />
+        <Hiker />
+      </g>
+      <g ref={ground}>
+        <path d={GROUND} fill={SCENE_COLORS.stone} />
       </g>
     </svg>
   );

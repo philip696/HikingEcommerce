@@ -11,14 +11,18 @@ import { clamp01, smoothstep, type TerrainData } from "./terrain-data";
 
 /** The hiker reaches the summit at this progress and then stands there. */
 export const WALK_END = 0.93;
-/** The camera starts swinging to the side view at this progress. */
-const SIDE_VIEW_START = 0.85;
+/** In the final 15% the camera eases round to a side view of summit, lake and sky. */
+export const SIDE_VIEW_START = 0.85;
 const DIRECTION_WINDOW = 0.05;
-/** At the trailhead the camera looks a little higher, leaving sky-side room above the hiker. */
+/** At the trailhead the camera looks a little higher, leaving sky room above the hiker. */
 const TRAILHEAD_END = 0.08;
 const TRAILHEAD_LOOK_LIFT = 2.2;
-/** On tall screens the camera also steps right, so the hiker stands left with room beside. */
-const TRAILHEAD_PORTRAIT_SHOULDER = 2.6;
+/** Side view: back from the summit away from the lake, out to the side and up. */
+const SIDE_BACK = 15;
+const SIDE_OUT = 14;
+const SIDE_UP = 7;
+const SIDE_LOOK_AHEAD = 20;
+const SIDE_LOOK_DROP = 7;
 
 const UP = new Vector3(0, 1, 0);
 
@@ -35,7 +39,11 @@ const tmpDir = new Vector3();
 const tmpRight = new Vector3();
 const tmpUphill = new Vector3();
 const behindTarget = new Vector3();
+const sidePosition = new Vector3();
 const sideTarget = new Vector3();
+const tmpSummit = new Vector3();
+const tmpToLake = new Vector3();
+const tmpOut = new Vector3();
 
 /** Hiker position on the rendered surface at trail parameter t. */
 export function hikerPosition(terrain: TerrainData, t: number, out: Vector3): Vector3 {
@@ -61,6 +69,23 @@ function viewDirection(terrain: TerrainData, t: number, hiker: Vector3, out: Vec
   return out.normalize();
 }
 
+/** The closing shot: the hiker small on the summit, the caldera lake beyond, open sky above. */
+function sideView(terrain: TerrainData, portrait: boolean, outPosition: Vector3, outTarget: Vector3): void {
+  const summit = hikerPosition(terrain, 1, tmpSummit);
+  tmpToLake.set(-summit.x, 0, -summit.z).normalize();
+  tmpOut.crossVectors(tmpToLake, UP).normalize();
+  const pull = portrait ? 1.35 : 1;
+  outPosition
+    .copy(summit)
+    .addScaledVector(tmpToLake, -SIDE_BACK * pull)
+    .addScaledVector(tmpOut, SIDE_OUT * pull)
+    .addScaledVector(UP, SIDE_UP);
+  outTarget
+    .copy(summit)
+    .addScaledVector(tmpToLake, SIDE_LOOK_AHEAD)
+    .addScaledVector(UP, -SIDE_LOOK_DROP);
+}
+
 export function cameraPose(
   terrain: TerrainData,
   progress: number,
@@ -75,12 +100,11 @@ export function cameraPose(
 
   const trailhead = 1 - smoothstep(0, TRAILHEAD_END, progress);
   const distance = framing.portrait ? 9 : 8;
-  const shoulder = framing.portrait ? 0.6 + TRAILHEAD_PORTRAIT_SHOULDER * trailhead : 1.5;
   outPosition
     .copy(hiker)
     .addScaledVector(dir, -distance)
     .addScaledVector(UP, 3)
-    .addScaledVector(tmpRight, shoulder);
+    .addScaledVector(tmpRight, framing.portrait ? 0.6 : 1.2);
   behindTarget
     .copy(hiker)
     .addScaledVector(dir, 12)
@@ -88,21 +112,8 @@ export function cameraPose(
 
   const side = smoothstep(SIDE_VIEW_START, 1, progress);
   if (side > 0) {
-    // Orbit around the hiker to their right side, pulling back to frame the summit.
-    walkDirection(terrain, 1, tmpA);
-    tmpB.crossVectors(tmpA, UP).normalize();
-    const relX = outPosition.x - hiker.x;
-    const relZ = outPosition.z - hiker.z;
-    const from = Math.atan2(relX, relZ);
-    const to = Math.atan2(tmpB.x, tmpB.z);
-    let delta = to - from;
-    while (delta > Math.PI) delta -= Math.PI * 2;
-    while (delta < -Math.PI) delta += Math.PI * 2;
-    const angle = from + delta * side;
-    const radius = Math.hypot(relX, relZ) + ((framing.portrait ? 34 : 28) - Math.hypot(relX, relZ)) * side;
-    const height = outPosition.y - hiker.y + (1.5 - (outPosition.y - hiker.y)) * side;
-    outPosition.set(hiker.x + Math.sin(angle) * radius, hiker.y + height, hiker.z + Math.cos(angle) * radius);
-    sideTarget.copy(hiker).addScaledVector(UP, framing.portrait ? 3.2 : 2.2);
+    sideView(terrain, framing.portrait, sidePosition, sideTarget);
+    outPosition.lerp(sidePosition, side);
     outTarget.lerpVectors(behindTarget, sideTarget, side);
   } else {
     outTarget.copy(behindTarget);
@@ -115,9 +126,9 @@ export function cameraPose(
 const SKY_KEYS = [
   new Color(SCENE_COLORS.skyDawn),
   new Color(SCENE_COLORS.skyMidday),
-  new Color(SCENE_COLORS.skyAboveClouds),
+  new Color(SCENE_COLORS.skySummit),
 ];
-const SUN_KEYS = [new Color("#FFD3B4"), new Color("#FFF7EC"), new Color("#FFFFFF")];
+const SUN_KEYS = [new Color("#F6D9BE"), new Color("#FFF7EC"), new Color("#FFFFFF")];
 
 function threeKey(keys: readonly Color[], progress: number, out: Color): Color {
   const p = clamp01(progress);

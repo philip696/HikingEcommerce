@@ -4,9 +4,7 @@
 
 import { Color, Fog, Vector3, type Group, type PerspectiveCamera, type Scene } from "three";
 
-import type { ScreenPoint } from "../hiker-anchor";
-
-import { HIKER_HEAD_TOP, buildHiker } from "./hiker";
+import { buildHiker } from "./hiker";
 import {
   WALK_END,
   cameraPose,
@@ -25,8 +23,14 @@ const MAX_STEP_RATE = 12;
 const STEP_RATE_PER_SPEED = 45;
 const STRIDE_PER_SPEED = 7;
 const STRIDE_SETTLE_PER_SECOND = 10;
-const CLOUD_DRIFT = 0.012;
 const PORTRAIT_ASPECT = 0.8;
+/** Clouds drift round the mountain over the last stretch of the climb. */
+const CLOUD_DRIFT_START = 0.7;
+const CLOUD_DRIFT_ANGLE = 0.35;
+/** Hero framing: the hiker right of centre on wide screens, below the text on tall ones. */
+const HERO_END = 0.1;
+const HERO_SHIFT_X = 0.17;
+const HERO_SHIFT_Y = 0.05;
 
 export type FrameInput = {
   readonly progress: number;
@@ -38,16 +42,14 @@ export type FrameInput = {
   readonly height: number;
   /** Footer reach into the viewport, px; the view shifts up by half to keep the summit in sight. */
   readonly footerOverlap: number;
-  /** When true, nothing moves on its own (no stride, no cloud drift). */
-  readonly still: boolean;
 };
 
 export type SceneController = {
   readonly objects: readonly Group[];
   readonly attach: (scene: Scene) => void;
   readonly detach: (scene: Scene) => void;
-  /** Applies one frame and returns where the hiker's head is on screen. */
-  readonly frame: (input: FrameInput, camera: PerspectiveCamera) => ScreenPoint;
+  /** Applies one frame of the climb to the scene and camera. */
+  readonly frame: (input: FrameInput, camera: PerspectiveCamera) => void;
 };
 
 export function createSceneController(): SceneController {
@@ -60,12 +62,11 @@ export function createSceneController(): SceneController {
   const cameraPosition = new Vector3();
   const cameraTarget = new Vector3();
   const direction = new Vector3();
-  const head = new Vector3();
   let phase = 0;
   let stride = 0;
 
-  const frame = (input: FrameInput, camera: PerspectiveCamera): ScreenPoint => {
-    const { progress, speed, dt, still, width, height } = input;
+  const frame = (input: FrameInput, camera: PerspectiveCamera): void => {
+    const { progress, speed, dt, width, height } = input;
     const portrait = width / Math.max(1, height) < PORTRAIT_ASPECT;
 
     const fov = portrait ? 62 : 50;
@@ -89,25 +90,28 @@ export function createSceneController(): SceneController {
     walkDirection(terrain, t, direction);
     hiker.group.rotation.y = Math.atan2(direction.x, direction.z);
 
-    const walking = !still && progress < WALK_END;
+    const walking = progress < WALK_END;
     const stepRate = walking ? Math.min(MAX_STEP_RATE, speed * STEP_RATE_PER_SPEED) : 0;
     const strideGoal = walking ? Math.min(1, speed * STRIDE_PER_SPEED) : 0;
     phase += stepRate * dt;
     stride += (strideGoal - stride) * (1 - Math.exp(-STRIDE_SETTLE_PER_SECOND * dt));
     hiker.pose(phase, stride, smoothstep(WALK_END, WALK_END + 0.04, progress));
 
-    if (!still) world.clouds.rotation.y += CLOUD_DRIFT * dt;
+    const drift = smoothstep(CLOUD_DRIFT_START, 1, progress);
+    world.clouds.visible = progress > CLOUD_DRIFT_START - 0.1;
+    world.clouds.rotation.y = CLOUD_DRIFT_ANGLE * drift;
 
     cameraPose(terrain, progress, { portrait }, cameraPosition, cameraTarget);
     camera.position.copy(cameraPosition);
     camera.lookAt(cameraTarget);
-    const shift = Math.round(input.footerOverlap / 2);
-    if (shift > 0) camera.setViewOffset(width, height, 0, shift, width, height);
+    // Shift the image, not the camera: the hero framing at the start, and up by
+    // half the footer's reach at the end so the summit stays in sight.
+    const hero = 1 - smoothstep(0, HERO_END, progress);
+    const shiftX = portrait ? 0 : -Math.round(width * HERO_SHIFT_X * hero);
+    const shiftY = Math.round(input.footerOverlap / 2) - (portrait ? Math.round(height * HERO_SHIFT_Y * hero) : 0);
+    if (shiftX !== 0 || shiftY !== 0) camera.setViewOffset(width, height, shiftX, shiftY, width, height);
     else if (camera.view?.enabled) camera.clearViewOffset();
     camera.updateMatrixWorld();
-
-    head.copy(hiker.group.position).setY(hiker.group.position.y + HIKER_HEAD_TOP).project(camera);
-    return { x: ((head.x + 1) / 2) * width, y: ((1 - head.y) / 2) * height };
   };
 
   return {

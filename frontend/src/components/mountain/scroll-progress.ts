@@ -26,19 +26,9 @@ let frame = 0;
 let lastTime = 0;
 let detach: (() => void) | null = null;
 
-/**
- * Scroll distance of the whole climb. The summit is reached when the footer
- * starts to come into view, so the summit stays on screen above the footer.
- */
-function climbLength(): number {
-  const pageEnd = document.documentElement.scrollHeight - window.innerHeight;
-  if (!footer) return pageEnd;
-  const footerTop = footer.getBoundingClientRect().top + window.scrollY;
-  return Math.min(pageEnd, footerTop - window.innerHeight);
-}
-
+/** Progress is scrollY over the scrollable height of the whole document. */
 function readTarget(): number {
-  const length = climbLength();
+  const length = document.documentElement.scrollHeight - window.innerHeight;
   if (length <= 0) return 0;
   return Math.min(1, Math.max(0, window.scrollY / length));
 }

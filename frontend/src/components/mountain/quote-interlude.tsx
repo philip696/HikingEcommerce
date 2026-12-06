@@ -27,13 +27,13 @@ export function QuoteInterlude({ quote }: Props) {
     <div
       ref={ref}
       data-quote-interlude
-      className="flex min-h-svh items-start pt-[12svh]"
+      className="flex min-h-[80svh] items-center"
     >
       <figure
         className={`mountain-panel max-w-3xl px-6 py-8 transition-opacity duration-700 motion-reduce:transition-none sm:px-12 sm:py-12 ${visible ? "opacity-100" : "opacity-0"}`}
       >
         <blockquote>
-          <p className="max-w-[22ch] text-[2rem] leading-[1.12] font-semibold tracking-[-0.02em] text-balance sm:text-[2.5rem] lg:text-[3.5rem]">
+          <p className="max-w-[22ch] font-serif text-[2rem] leading-[1.1] tracking-[-0.01em] text-balance sm:text-[2.5rem] lg:text-[3.5rem]">
             &ldquo;{quote.text}&rdquo;
           </p>
         </blockquote>

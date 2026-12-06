@@ -1,9 +1,11 @@
-// Builds the static scene objects once: terrain, trail strip, instanced trees,
-// rocks and clouds, the far ground and the two lights. No textures, no models.
+// Builds the static scene objects once: terrain, crater lake, trail strip,
+// instanced trees, rocks and clouds, the far ground and the two lights. No
+// textures, no environment maps, no models.
 
 import {
   BufferAttribute,
   BufferGeometry,
+  CircleGeometry,
   Color,
   ConeGeometry,
   DirectionalLight,
@@ -23,13 +25,22 @@ import {
 import { SCENE_COLORS } from "../config";
 
 import { cameraPose, hikerPosition, trailParam } from "./stage";
-import { TERRAIN_HALF, TERRAIN_SEGMENTS, smoothstep, type TerrainData } from "./terrain-data";
+import {
+  CALDERA_RIM_RADIUS,
+  LAKE_LEVEL,
+  LAKE_RADIUS,
+  SUMMIT,
+  TERRAIN_HALF,
+  TERRAIN_SEGMENTS,
+  smoothstep,
+  type TerrainData,
+} from "./terrain-data";
 
 const TREE_COUNT = 260;
-const ROCK_COUNT = 70;
+const ROCK_COUNT = 90;
 const CLOUDS = 7;
 const BLOBS_PER_CLOUD = 4;
-const TRAIL_HALF_WIDTH = 0.6;
+const TRAIL_HALF_WIDTH = 0.45;
 const TRAIL_LIFT = 0.12;
 
 export type World = {
@@ -47,7 +58,8 @@ function terrainMesh(terrain: TerrainData): Mesh {
   const lowland = new Color(SCENE_COLORS.lowland);
   const forest = new Color(SCENE_COLORS.forest);
   const rock = new Color(SCENE_COLORS.rock);
-  const snow = new Color(SCENE_COLORS.snow);
+  const upperRock = new Color(SCENE_COLORS.upperRock);
+  const ash = new Color(SCENE_COLORS.ash);
   const c = new Color();
 
   for (let iz = 0; iz < grid; iz += 1) {
@@ -60,10 +72,13 @@ function terrainMesh(terrain: TerrainData): Mesh {
       const gz = (heights[Math.min(grid - 1, iz + 1) * grid + ix] - heights[Math.max(0, iz - 1) * grid + ix]) / (2 * cell);
       const steep = Math.hypot(gx, gz);
       const a = h / maxHeight + noise(x * 0.07, z * 0.07) * 0.035;
+      // Ash only on the summit cone, not on the lower rim.
+      const onSummitCone = 1 - smoothstep(10, 22, Math.hypot(x - SUMMIT.x, z - SUMMIT.z));
 
-      c.copy(lowland).lerp(forest, smoothstep(0.12, 0.2, a));
-      c.lerp(rock, Math.max(smoothstep(0.5, 0.58, a), smoothstep(1.1, 1.6, steep) * smoothstep(0.25, 0.35, a)));
-      c.lerp(snow, smoothstep(0.8, 0.87, a));
+      c.copy(lowland).lerp(forest, smoothstep(0.1, 0.18, a) * (1 - smoothstep(0.44, 0.52, a)));
+      c.lerp(rock, Math.max(smoothstep(0.44, 0.52, a), smoothstep(1.1, 1.6, steep) * smoothstep(0.22, 0.3, a)));
+      c.lerp(upperRock, smoothstep(0.6, 0.7, a));
+      c.lerp(ash, smoothstep(0.74, 0.86, a) * onSummitCone);
 
       positions.set([x, h, z], i * 3);
       colors.set([c.r, c.g, c.b], i * 3);
@@ -89,6 +104,16 @@ function terrainMesh(terrain: TerrainData): Mesh {
   geometry.setIndex(new BufferAttribute(indices, 1));
   geometry.computeVertexNormals();
   return new Mesh(geometry, new MeshLambertMaterial({ vertexColors: true, flatShading: true }));
+}
+
+/** Flat crater lake: one disc, flat colour only. The caldera walls clip its edge. */
+function craterLake(): Mesh {
+  const lake = new Mesh(
+    new CircleGeometry(LAKE_RADIUS, 48).rotateX(-Math.PI / 2),
+    new MeshLambertMaterial({ color: SCENE_COLORS.lake, flatShading: true }),
+  );
+  lake.position.y = LAKE_LEVEL;
+  return lake;
 }
 
 function trailStrip(terrain: TerrainData): Mesh {
@@ -183,12 +208,15 @@ function treesAndRocks(terrain: TerrainData): Mesh[] {
   const clearOfView = (x: number, z: number, radius: number) =>
     corridor.every((p) => (p.x - x) ** 2 + (p.z - z) ** 2 > radius * radius);
   const rand = terrain.random;
-  const pines = ["#2F5A4B", "#3F6B5B", "#355F50", "#4A765F"].map((h) => new Color(h));
-  const stones = ["#A9A59A", "#9C988C", "#B6B2A7"].map((h) => new Color(h));
+  const pines = ["#5F6B55", "#6F7B63", "#66725B", "#78846B"].map((h) => new Color(h));
+  const stones = ["#A89F8D", "#9A9180", "#B3AA98"].map((h) => new Color(h));
+  const inLake = (x: number, z: number, y: number) =>
+    Math.hypot(x, z) < CALDERA_RIM_RADIUS && y < LAKE_LEVEL + 1.5;
 
   const treeSpots = scatter(terrain, TREE_COUNT, (x, z, a) => {
-    const band = a > 0.14 && a < 0.52 ? 1 : a > 0.04 && a <= 0.14 ? 0.25 : 0;
-    return rand() < band && terrain.trailDistance(x, z) > 4.5 && clearOfView(x, z, 3.2);
+    const band = a > 0.13 && a < 0.46 ? 1 : a > 0.04 && a <= 0.13 ? 0.25 : 0;
+    const y = a * terrain.maxHeight;
+    return rand() < band && !inLake(x, z, y) && terrain.trailDistance(x, z) > 4.5 && clearOfView(x, z, 3.2);
   });
   const coneGeometry = new ConeGeometry(1, 1, 6).translate(0, 0.5, 0);
   const trees = instanced(coneGeometry, new MeshLambertMaterial({ flatShading: true }), treeSpots, (d, i) => {
@@ -200,7 +228,7 @@ function treesAndRocks(terrain: TerrainData): Mesh[] {
   });
 
   const rockSpots = scatter(terrain, ROCK_COUNT, (x, z, a) =>
-    a > 0.5 && a < 0.92 && terrain.trailDistance(x, z) > 3 && clearOfView(x, z, 2.5),
+    a > 0.46 && a < 0.95 && !inLake(x, z, a * terrain.maxHeight) && terrain.trailDistance(x, z) > 3 && clearOfView(x, z, 2.5),
   );
   const rockGeometry = new IcosahedronGeometry(1, 0);
   const rocks = instanced(rockGeometry, new MeshLambertMaterial({ flatShading: true }), rockSpots, (d, i) => {
@@ -215,10 +243,11 @@ function treesAndRocks(terrain: TerrainData): Mesh[] {
 
 function cloudLayer(terrain: TerrainData): Group {
   const rand = terrain.random;
-  const level = terrain.maxHeight * 0.68;
+  // Below the summit, so the camera passes above them near the end.
+  const level = terrain.maxHeight * 0.62;
   const spots = Array.from({ length: CLOUDS }, (_, c) => {
     const angle = (c / CLOUDS) * Math.PI * 2 + rand() * 0.5;
-    const radius = 50 + rand() * 36;
+    const radius = 58 + rand() * 34;
     return { x: Math.cos(angle) * radius, z: Math.sin(angle) * radius, y: level + rand() * 4 };
   }).flatMap((cloud) =>
     Array.from({ length: BLOBS_PER_CLOUD }, (_, b) => ({
@@ -227,8 +256,10 @@ function cloudLayer(terrain: TerrainData): Group {
       y: cloud.y + (b % 2) * 1.2,
     })),
   );
-  const white = new Color("#F4F6F5");
-  const mesh = instanced(new IcosahedronGeometry(1, 1), new MeshLambertMaterial({ flatShading: true }), spots, (d) => {
+  const white = new Color(SCENE_COLORS.cloud);
+  // Partly self-lit so the blobs read as cloud, not stone, in any light.
+  const material = new MeshLambertMaterial({ flatShading: true, emissive: SCENE_COLORS.cloud, emissiveIntensity: 0.55 });
+  const mesh = instanced(new IcosahedronGeometry(1, 1), material, spots, (d) => {
     d.scale.set(4.5 + rand() * 3, 2 + rand() * 1.5, 3.5 + rand() * 2.5);
     return white;
   });
@@ -246,9 +277,9 @@ export function buildWorld(terrain: TerrainData): World {
   ground.position.y = -0.5;
 
   const clouds = cloudLayer(terrain);
-  const hemisphere = new HemisphereLight("#ffffff", "#5E6E5F", 1.5);
+  const hemisphere = new HemisphereLight("#ffffff", "#7A7564", 1.5);
   const sun = new DirectionalLight("#ffffff", 2.4);
-  group.add(ground, terrainMesh(terrain), trailStrip(terrain), ...treesAndRocks(terrain), clouds, hemisphere, sun, sun.target);
+  group.add(ground, terrainMesh(terrain), craterLake(), trailStrip(terrain), ...treesAndRocks(terrain), clouds, hemisphere, sun, sun.target);
 
   return {
     group,

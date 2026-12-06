@@ -34,7 +34,7 @@ export function buildHiker(): Hiker {
   const materials = {
     jacket: new MeshLambertMaterial({ color: SCENE_COLORS.jacket, flatShading: true }),
     pack: new MeshLambertMaterial({ color: SCENE_COLORS.pack, flatShading: true }),
-    trousers: new MeshLambertMaterial({ color: "#36403D", flatShading: true }),
+    trousers: new MeshLambertMaterial({ color: "#3A3C35", flatShading: true }),
     skin: new MeshLambertMaterial({ color: "#D8B49A", flatShading: true }),
     pole: new MeshLambertMaterial({ color: "#8A8F8C", flatShading: true }),
   };
