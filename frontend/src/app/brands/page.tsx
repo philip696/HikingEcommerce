@@ -29,7 +29,7 @@ async function BrandGrid() {
               brand={brand}
               className="aspect-[4/3] w-full border border-transparent transition-colors group-hover:border-hairline"
             />
-            <span className="font-semibold group-hover:text-pine">{brand.name}</span>
+            <span className="font-semibold group-hover:underline group-hover:underline-offset-4">{brand.name}</span>
             <span className="-mt-2 text-sm text-muted">
               {brand.productCount === 1 ? "1 product" : `${brand.productCount} products`}
             </span>

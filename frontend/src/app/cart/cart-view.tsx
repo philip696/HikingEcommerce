@@ -127,7 +127,7 @@ export function CartView() {
               <dt>Items</dt>
               <dd className="tabular">{cart.itemCount}</dd>
             </div>
-            <div className="flex justify-between border-t border-hairline pt-3 text-lg font-bold">
+            <div className="flex justify-between border-t border-hairline pt-3 text-lg font-semibold">
               <dt>Total</dt>
               <dd className="tabular">{formatPrice(cart.totalCents)}</dd>
             </div>
@@ -194,7 +194,7 @@ function CartRow({ line, busy, error, onQuantity, onRemove }: RowProps) {
             {unavailable ? (
               <p className="font-semibold">{line.name}</p>
             ) : (
-              <Link href={`/products/${encodeURIComponent(line.productID)}`} className="font-semibold hover:text-pine">
+              <Link href={`/products/${encodeURIComponent(line.productID)}`} className="font-semibold hover:underline hover:underline-offset-4">
                 {line.name}
               </Link>
             )}
@@ -224,14 +224,14 @@ function CartRow({ line, busy, error, onQuantity, onRemove }: RowProps) {
           </button>
         </div>
         {line.issue === "over-stock" && (
-          <p className="text-sm font-semibold text-ember" role="status">
+          <p className="text-sm font-semibold text-copper-text" role="status">
             {line.stock === 0
               ? "This product is out of stock. Remove it to check out."
               : `Only ${line.stock} in stock. Lower the quantity to check out.`}
           </p>
         )}
         {unavailable && (
-          <p className="text-sm font-semibold text-ember" role="status">
+          <p className="text-sm font-semibold text-copper-text" role="status">
             This product is no longer sold. Remove it to check out.
           </p>
         )}

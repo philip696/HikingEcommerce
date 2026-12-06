@@ -171,7 +171,7 @@ function LineList({ lines }: { lines: CheckoutLine[] }) {
               {line.quantity} × {formatPrice(line.unitPriceCents)}, order {line.orderId}
             </p>
             {line.status !== "CONFIRMED" && (
-              <p className="mt-1 text-sm font-semibold text-ember">{line.reason ?? "Order could not be processed"}</p>
+              <p className="mt-1 text-sm font-semibold text-copper-text">{line.reason ?? "Order could not be processed"}</p>
             )}
           </div>
           <p className={`tabular font-semibold ${line.status === "CONFIRMED" ? "" : "text-muted line-through"}`}>
@@ -185,7 +185,7 @@ function LineList({ lines }: { lines: CheckoutLine[] }) {
 
 function Total({ cents, label }: { cents: number; label: string }) {
   return (
-    <p className="flex justify-between text-lg font-bold">
+    <p className="flex justify-between text-lg font-semibold">
       <span>{label}</span>
       <span className="tabular">{formatPrice(cents)}</span>
     </p>

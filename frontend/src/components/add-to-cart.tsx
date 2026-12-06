@@ -63,7 +63,7 @@ export function AddToCart({ productId, stock }: Props) {
       <div aria-live="polite" className="-mt-2 text-sm">
         {status.kind === "added" && (
           <p className="flex flex-wrap items-center gap-x-3">
-            <span className="font-semibold text-pine">
+            <span className="font-semibold text-ink">
               Added {status.quantity} to your cart.
             </span>
             <Link href="/cart" className="inline-flex min-h-11 items-center font-semibold underline">

@@ -93,7 +93,7 @@ export function CheckoutView() {
           <tr>
             <th scope="row" colSpan={2} className="pt-4 text-lg sm:hidden">Total</th>
             <th scope="row" colSpan={3} className="hidden pt-4 text-lg sm:table-cell">Total</th>
-            <td className="tabular pt-4 text-right text-lg font-bold">{formatPrice(bill.totalCents)}</td>
+            <td className="tabular pt-4 text-right text-lg font-semibold">{formatPrice(bill.totalCents)}</td>
           </tr>
         </tfoot>
       </table>

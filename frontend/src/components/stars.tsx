@@ -12,8 +12,8 @@ export function Stars({ rating, size = "sm" }: Props) {
         <svg key={index} viewBox="0 0 20 20" className={box}>
           <path
             d={STAR}
-            fill={index < filled ? "var(--color-pine)" : "none"}
-            stroke={index < filled ? "var(--color-pine)" : "var(--color-hairline)"}
+            fill={index < filled ? "var(--color-ink)" : "none"}
+            stroke={index < filled ? "var(--color-ink)" : "var(--color-hairline)"}
             strokeWidth="1.4"
             strokeLinejoin="round"
           />

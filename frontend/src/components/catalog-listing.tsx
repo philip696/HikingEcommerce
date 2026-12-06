@@ -46,7 +46,7 @@ export function CatalogListing({ basePath, params, source, categories, page, bra
 }
 
 function FilterColumn({ basePath, params, categories }: Pick<Props, "basePath" | "params" | "categories">) {
-  const itemClass = "flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 -mx-2 hover:text-pine";
+  const itemClass = "flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 -mx-2 hover:underline hover:underline-offset-4";
   return (
     <aside aria-label="Filters" className="flex flex-col gap-7">
       <nav aria-labelledby="category-filter" className="flex flex-col gap-1">
@@ -56,7 +56,7 @@ function FilterColumn({ basePath, params, categories }: Pick<Props, "basePath" |
         <Link
           href={listingHref(basePath, params, { category: undefined })}
           aria-current={params.category ? undefined : "true"}
-          className={`${itemClass} ${params.category ? "text-ink" : "font-semibold text-pine"}`}
+          className={`${itemClass} ${params.category ? "text-ink" : "font-semibold text-ink"}`}
         >
           All categories
         </Link>
@@ -67,7 +67,7 @@ function FilterColumn({ basePath, params, categories }: Pick<Props, "basePath" |
               key={c.name}
               href={listingHref(basePath, params, { category: c.name })}
               aria-current={active ? "true" : undefined}
-              className={`${itemClass} ${active ? "font-semibold text-pine" : "text-ink"}`}
+              className={`${itemClass} ${active ? "font-semibold text-ink" : "text-ink"}`}
             >
               {c.name}
               <span className="tabular text-sm font-normal text-muted">{c.count}</span>
@@ -97,7 +97,7 @@ function FilterColumn({ basePath, params, categories }: Pick<Props, "basePath" |
         {(params.min || params.max) && (
           <Link
             href={listingHref(basePath, params, { min: undefined, max: undefined })}
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-pine hover:underline"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-ink hover:underline"
           >
             Clear price
           </Link>

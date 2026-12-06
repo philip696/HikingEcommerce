@@ -71,7 +71,7 @@ export function OrdersView() {
               {group.lines.map((line) => (
                 <li key={line.orderId} className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-hairline py-4 last:border-b-0">
                   <div className="min-w-0">
-                    <Link href={`/products/${encodeURIComponent(line.productID)}`} className="font-semibold hover:text-pine">
+                    <Link href={`/products/${encodeURIComponent(line.productID)}`} className="font-semibold hover:underline hover:underline-offset-4">
                       {line.name}
                     </Link>
                     <p className="tabular text-sm text-muted">
@@ -83,7 +83,7 @@ export function OrdersView() {
                   </div>
                   <div className="text-right">
                     <p className="tabular font-semibold">{formatPrice(line.lineTotalCents)}</p>
-                    <p className={`text-sm font-semibold ${line.status === "CONFIRMED" ? "text-pine" : "text-muted"}`}>
+                    <p className={`text-sm font-semibold ${line.status === "CONFIRMED" ? "text-ink" : "text-muted"}`}>
                       {STATUS_TEXT[line.status]}
                     </p>
                   </div>

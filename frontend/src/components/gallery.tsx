@@ -26,7 +26,7 @@ export function Gallery({ images, name, id, category }: Props) {
                 onClick={() => setActive(index)}
                 aria-label={`Show image ${index + 1}`}
                 aria-pressed={index === active}
-                className={`block w-full rounded-tile border-2 ${index === active ? "border-pine" : "border-transparent hover:border-hairline"}`}
+                className={`block w-full rounded-tile border-2 ${index === active ? "border-ink" : "border-transparent hover:border-hairline"}`}
               >
                 <ProductImage src={src} alt="" id={id} className="aspect-square w-full" />
               </button>

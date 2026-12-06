@@ -14,7 +14,7 @@ export function QuantityStepper({ id, label, value, max, onChange, disabled = fa
   const cap = Math.max(1, max);
   const set = (next: number) => onChange(Math.min(cap, Math.max(1, Math.round(next) || 1)));
   const button =
-    "grid size-11 place-items-center rounded-[10px] text-lg font-semibold text-ink hover:bg-mist disabled:text-hairline disabled:hover:bg-transparent";
+    "grid size-11 place-items-center rounded-[10px] text-lg font-semibold text-ink hover:bg-stone disabled:text-hairline disabled:hover:bg-transparent";
 
   return (
     <div className="flex flex-col gap-1">

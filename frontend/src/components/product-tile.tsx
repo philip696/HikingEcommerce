@@ -23,7 +23,7 @@ export function ProductTile({ product, brandName }: Props) {
         <h3 className="text-base font-semibold tracking-[-0.01em]">
           <Link
             href={`/products/${encodeURIComponent(product.productID)}`}
-            className="after:absolute after:inset-0 after:rounded-tile group-hover:text-pine"
+            className="after:absolute after:inset-0 after:rounded-tile group-hover:underline group-hover:underline-offset-4"
           >
             {product.name}
           </Link>

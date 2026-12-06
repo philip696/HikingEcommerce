@@ -76,7 +76,7 @@ export function Reviews({ productId, initial }: Props) {
             <p className="text-muted">
               <Link
                 href={`/sign-in?next=${encodeURIComponent(`/products/${productId}`)}`}
-                className="font-semibold text-pine underline"
+                className="font-semibold text-ink underline"
               >
                 Sign in
               </Link>{" "}
@@ -136,7 +136,7 @@ function ReviewForm({ productId, onPosted }: FormProps) {
         <legend className="mb-1 text-sm text-muted">Rating</legend>
         <div className="flex">
           {[1, 2, 3, 4, 5].map((value) => (
-            <label key={value} className="grid size-11 cursor-pointer place-items-center rounded-lg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-pine">
+            <label key={value} className="grid size-11 cursor-pointer place-items-center rounded-lg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ink">
               <input
                 type="radio"
                 name="rating"
@@ -149,8 +149,8 @@ function ReviewForm({ productId, onPosted }: FormProps) {
               <svg viewBox="0 0 20 20" className="size-7" aria-hidden="true">
                 <path
                   d="M10 1.8l2.5 5.2 5.7.8-4.1 4 1 5.6L10 14.7l-5.1 2.7 1-5.6-4.1-4 5.7-.8Z"
-                  fill={value <= rating ? "var(--color-pine)" : "none"}
-                  stroke={value <= rating ? "var(--color-pine)" : "var(--color-hairline)"}
+                  fill={value <= rating ? "var(--color-ink)" : "none"}
+                  stroke={value <= rating ? "var(--color-ink)" : "var(--color-hairline)"}
                   strokeWidth="1.4"
                   strokeLinejoin="round"
                 />

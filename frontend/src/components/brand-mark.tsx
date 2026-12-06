@@ -16,7 +16,7 @@ export function BrandMark({ brand, className = "" }: Props) {
   }
   return (
     <div className={`grid place-items-center rounded-tile bg-surface p-3 ${className}`} aria-hidden="true">
-      <span className="text-center text-lg leading-tight font-bold tracking-[-0.03em] text-ink">
+      <span className="text-center text-lg leading-tight font-semibold tracking-[-0.03em] text-ink">
         {brand.name}
       </span>
     </div>

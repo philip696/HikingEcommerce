@@ -41,7 +41,7 @@ async function ProductDetail({ params }: { params: PageProps<"/products/[product
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
             {brand && (
-              <Link href={`/brands/${brand.slug}`} className="w-fit font-semibold text-pine hover:underline">
+              <Link href={`/brands/${brand.slug}`} className="w-fit font-semibold text-ink hover:underline">
                 {brand.name}
               </Link>
             )}
@@ -53,7 +53,7 @@ async function ProductDetail({ params }: { params: PageProps<"/products/[product
 
           <div className="flex flex-col gap-4 rounded-tile bg-surface p-5">
             <div className="flex items-baseline justify-between gap-4">
-              <p className="tabular text-2xl font-bold">{formatPrice(product.priceCents)}</p>
+              <p className="tabular text-2xl font-semibold">{formatPrice(product.priceCents)}</p>
               <StockNote stock={product.stock} />
             </div>
             <AddToCart productId={product.productID} stock={product.stock} />
@@ -87,7 +87,7 @@ async function ProductDetail({ params }: { params: PageProps<"/products/[product
             <h2 id="more-heading" className="text-2xl">
               More from {brand.name}
             </h2>
-            <Link href={`/brands/${brand.slug}`} className="inline-flex min-h-11 items-center font-semibold text-pine hover:underline">
+            <Link href={`/brands/${brand.slug}`} className="inline-flex min-h-11 items-center font-semibold text-ink hover:underline">
               Visit the store
             </Link>
           </div>
