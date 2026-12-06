@@ -1,0 +1,216 @@
+@import "tailwindcss";
+
+@theme {
+  --color-mist: #eef1ee;
+  --color-surface: #f8f9f7;
+  --color-ink: #1f2b28;
+  --color-muted: #5a6964;
+  --color-hairline: #d3dad6;
+  --color-pine: #2f6b57;
+  --color-pine-deep: #255645;
+  --color-ember: #b5532b;
+  --color-sage: #dde5e0;
+  --color-tint-1: #dde5e0;
+  --color-tint-2: #e4e1d6;
+  --color-tint-3: #d9e1e8;
+  --color-tint-4: #e7ded8;
+
+  --font-sans: var(--font-hanken), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-tile: 14px;
+  --radius-input: 12px;
+  --radius-hero: 20px;
+
+  --text-display: 2.75rem;
+  --text-display--line-height: 1.08;
+  --text-display--letter-spacing: -0.025em;
+}
+
+@layer base {
+  html {
+    background: var(--color-mist);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  /* One visible focus style everywhere: a pine ring with a gap. */
+  :focus-visible {
+    outline: 2px solid var(--color-pine);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--color-sage);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility btn {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: var(--radius-input);
+  padding-inline: 1.25rem;
+  font-weight: 600;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+  cursor: pointer;
+  &:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@utility btn-primary {
+  background: var(--color-pine);
+  color: #fff;
+  &:hover:not(:disabled) {
+    background: var(--color-pine-deep);
+  }
+  &:disabled {
+    background: var(--color-hairline);
+    color: var(--color-muted);
+  }
+}
+
+@utility btn-quiet {
+  background: transparent;
+  color: var(--color-ink);
+  border: 1px solid var(--color-hairline);
+  &:hover:not(:disabled) {
+    border-color: var(--color-muted);
+  }
+}
+
+@utility field {
+  min-height: 48px;
+  width: 100%;
+  border-radius: var(--radius-input);
+  border: 1px solid var(--color-hairline);
+  background: var(--color-surface);
+  padding-inline: 0.875rem;
+  color: var(--color-ink);
+  &::placeholder {
+    color: var(--color-muted);
+  }
+  &:hover {
+    border-color: #b8c3be;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-pine);
+    outline-offset: 0;
+    border-color: var(--color-pine);
+  }
+}
+
+@utility shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 76rem;
+  padding-inline: 1.25rem;
+  @media (min-width: 48rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* The checkout trail: the only animation on the site. */
+@keyframes trail-draw {
+  from {
+    stroke-dashoffset: var(--trail-length);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes summit-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.trail-line {
+  stroke-dasharray: var(--trail-length);
+  stroke-dashoffset: var(--trail-length);
+  animation: trail-draw 3.4s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+
+.summit-marker {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: summit-in 360ms ease-out 3.1s forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trail-line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .summit-marker {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+  .btn,
+  .field {
+    transition: none;
+  }
+}
+
+/*
+ * Home page mountain backdrop. A readable panel over the 3D scene, and the
+ * site chrome gets the same panel while the home page shows the backdrop.
+ */
+@utility mountain-panel {
+  background: color-mix(in srgb, var(--color-mist) 95%, transparent);
+  border-radius: var(--radius-hero);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+body:has([data-mountain-home]) > header,
+body:has([data-mountain-home]) > header + .shell,
+body:has([data-mountain-home]) > footer {
+  background: color-mix(in srgb, var(--color-mist) 95%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+body:has([data-mountain-home]) > header + .shell {
+  border-radius: 0 0 var(--radius-hero) var(--radius-hero);
+  padding-bottom: 0.5rem;
+}
+
+body:has([data-mountain-home]) > footer {
+  border-radius: var(--radius-hero) var(--radius-hero) 0 0;
+}
+
+/* On the panel the footer's top rule is redundant. */
+body:has([data-mountain-home]) > footer > :first-child {
+  border-top-color: transparent;
+}

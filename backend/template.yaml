@@ -1,0 +1,630 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Switchback demo hiking marketplace. Catalog, cart, reviews and checkout API,
+  plus the existing order workflow recreated as an Express state machine.
+
+Parameters:
+  FrontendOrigin:
+    Type: String
+    Default: http://localhost:3000
+    Description: Origin allowed by CORS, for example https://switchback.example.com (no trailing slash).
+  OpsEmail:
+    Type: String
+    Default: ""
+    Description: Optional email that receives the ops order notifications from SNS. Leave empty for none.
+  LabRoleArn:
+    Type: String
+    Default: ""
+    Description: >
+      For accounts that cannot create IAM roles, such as AWS Academy Learner Lab:
+      the ARN of an existing role every function and the state machine use, for
+      example arn:aws:iam::123456789012:role/LabRole. Leave empty to create
+      least-privilege roles.
+
+Conditions:
+  HasOpsEmail: !Not [!Equals [!Ref OpsEmail, ""]]
+  UseLabRole: !Not [!Equals [!Ref LabRoleArn, ""]]
+  CreateRoles: !Equals [!Ref LabRoleArn, ""]
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Handler: lambda_function.lambda_handler
+    Architectures: [arm64]
+    Timeout: 10
+    MemorySize: 256
+    Environment:
+      Variables:
+        INVENTORY_TABLE: !Ref InventoryTable
+        ORDERS_TABLE: !Ref OrdersTable
+        BRANDS_TABLE: !Ref BrandsTable
+        CARTS_TABLE: !Ref CartsTable
+        REVIEWS_TABLE: !Ref ReviewsTable
+
+Resources:
+  # ---------------------------------------------------------------- Data
+  InventoryTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-inventory"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: productID, AttributeType: S }
+        - { AttributeName: brandId, AttributeType: S }
+      KeySchema:
+        - { AttributeName: productID, KeyType: HASH }
+      GlobalSecondaryIndexes:
+        - IndexName: byBrand
+          KeySchema:
+            - { AttributeName: brandId, KeyType: HASH }
+          Projection: { ProjectionType: ALL }
+
+  OrdersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-orders"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: orderID, AttributeType: S }
+        - { AttributeName: userId, AttributeType: S }
+        - { AttributeName: createdAt, AttributeType: S }
+      KeySchema:
+        - { AttributeName: orderID, KeyType: HASH }
+      GlobalSecondaryIndexes:
+        - IndexName: byUser
+          KeySchema:
+            - { AttributeName: userId, KeyType: HASH }
+            - { AttributeName: createdAt, KeyType: RANGE }
+          Projection: { ProjectionType: ALL }
+
+  BrandsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-brands"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: brandId, AttributeType: S }
+        - { AttributeName: slug, AttributeType: S }
+      KeySchema:
+        - { AttributeName: brandId, KeyType: HASH }
+      GlobalSecondaryIndexes:
+        - IndexName: bySlug
+          KeySchema:
+            - { AttributeName: slug, KeyType: HASH }
+          Projection: { ProjectionType: ALL }
+
+  CartsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-carts"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: userId, AttributeType: S }
+        - { AttributeName: productID, AttributeType: S }
+      KeySchema:
+        - { AttributeName: userId, KeyType: HASH }
+        - { AttributeName: productID, KeyType: RANGE }
+
+  ReviewsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "${AWS::StackName}-reviews"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: productID, AttributeType: S }
+        - { AttributeName: userId, AttributeType: S }
+      KeySchema:
+        - { AttributeName: productID, KeyType: HASH }
+        - { AttributeName: userId, KeyType: RANGE }
+
+  # ---------------------------------------------------------------- Ops notifications
+  OrderNotificationsTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: !Sub "${AWS::StackName}-order-notifications"
+
+  OpsEmailSubscription:
+    Type: AWS::SNS::Subscription
+    Condition: HasOpsEmail
+    Properties:
+      TopicArn: !Ref OrderNotificationsTopic
+      Protocol: email
+      Endpoint: !Ref OpsEmail
+
+  # ---------------------------------------------------------------- Images (S3 behind CloudFront)
+  ImagesBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
+
+  ImagesOriginAccessControl:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub "${AWS::StackName}-images-oac"
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  ImagesDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Switchback product images and brand logos
+        HttpVersion: http2and3
+        PriceClass: PriceClass_100
+        Origins:
+          - Id: images
+            DomainName: !GetAtt ImagesBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt ImagesOriginAccessControl.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: images
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          CachedMethods: [GET, HEAD]
+          Compress: true
+          # Managed policy "CachingOptimized"
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6
+
+  ImagesBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref ImagesBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: AllowCloudFrontRead
+            Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub "${ImagesBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${ImagesDistribution}"
+
+  # ---------------------------------------------------------------- Accounts
+  UserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: !Sub "${AWS::StackName}-users"
+      UsernameAttributes: [email]
+      AutoVerifiedAttributes: [email]
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireUppercase: false
+          RequireSymbols: false
+      AccountRecoverySetting:
+        RecoveryMechanisms:
+          - { Name: verified_email, Priority: 1 }
+
+  UserPoolClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      UserPoolId: !Ref UserPool
+      ClientName: switchback-web
+      GenerateSecret: false
+      PreventUserExistenceErrors: ENABLED
+      ExplicitAuthFlows:
+        - ALLOW_USER_PASSWORD_AUTH
+        - ALLOW_REFRESH_TOKEN_AUTH
+      IdTokenValidity: 60
+      AccessTokenValidity: 60
+      RefreshTokenValidity: 30
+      TokenValidityUnits:
+        IdToken: minutes
+        AccessToken: minutes
+        RefreshToken: days
+      ReadAttributes: [email, name]
+      WriteAttributes: [email, name]
+
+  PreSignUpFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-pre-sign-up"
+      CodeUri: pre-sign-up/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Events:
+        PreSignUp:
+          Type: Cognito
+          Properties:
+            UserPool: !Ref UserPool
+            Trigger: PreSignUp
+
+  # ---------------------------------------------------------------- HTTP API
+  Api:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: $default
+      CorsConfiguration:
+        AllowOrigins: [!Ref FrontendOrigin]
+        AllowHeaders: [authorization, content-type]
+        AllowMethods: [GET, POST, PATCH, DELETE, OPTIONS]
+        MaxAge: 600
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 25
+      Auth:
+        DefaultAuthorizer: CognitoJwt
+        Authorizers:
+          CognitoJwt:
+            IdentitySource: $request.header.Authorization
+            JwtConfiguration:
+              issuer: !Sub "https://cognito-idp.${AWS::Region}.amazonaws.com/${UserPool}"
+              audience:
+                - !Ref UserPoolClient
+
+  SharedLayer:
+    Type: AWS::Serverless::LayerVersion
+    Properties:
+      LayerName: !Sub "${AWS::StackName}-shared"
+      ContentUri: shared/
+      CompatibleRuntimes: [python3.12]
+      CompatibleArchitectures: [arm64]
+
+  # ---------------------------------------------------------------- Workflow Lambdas (existing names)
+  ValidateOrderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: validate-order
+      CodeUri: validate-order/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+
+  CreateOrderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: create-order
+      CodeUri: create-order/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref OrdersTable }
+        - DynamoDBReadPolicy: { TableName: !Ref InventoryTable }
+
+  CheckInventoryFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: check-inventory
+      CodeUri: check-inventory/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref InventoryTable }
+
+  SimulatePaymentFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: simulate-payment
+      CodeUri: simulate-payment/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+
+  ConfirmOrderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: confirm-order
+      CodeUri: confirm-order/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref OrdersTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref InventoryTable }
+
+  FailOrderFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: fail-order
+      CodeUri: fail-order/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref OrdersTable }
+
+  SendNotificationFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: send-notificatioin
+      CodeUri: send-notificatioin/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Environment:
+        Variables:
+          SNS_TOPIC_ARN: !Ref OrderNotificationsTopic
+      Policies:
+        - SNSPublishMessagePolicy: { TopicName: !GetAtt OrderNotificationsTopic.TopicName }
+
+  OrderWorkflowLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/vendedlogs/states/${AWS::StackName}-order-workflow"
+      RetentionInDays: 14
+
+  OrderWorkflow:
+    Type: AWS::Serverless::StateMachine
+    Properties:
+      Name: !Sub "${AWS::StackName}-order-workflow"
+      Type: EXPRESS
+      DefinitionUri: statemachine/order-workflow.asl.json
+      DefinitionSubstitutions:
+        ValidateOrderArn: !GetAtt ValidateOrderFunction.Arn
+        CreateOrderArn: !GetAtt CreateOrderFunction.Arn
+        CheckInventoryArn: !GetAtt CheckInventoryFunction.Arn
+        SimulatePaymentArn: !GetAtt SimulatePaymentFunction.Arn
+        ConfirmOrderArn: !GetAtt ConfirmOrderFunction.Arn
+        FailOrderArn: !GetAtt FailOrderFunction.Arn
+        SendNotificationArn: !GetAtt SendNotificationFunction.Arn
+      Logging:
+        Level: ERROR
+        IncludeExecutionData: false
+        Destinations:
+          - CloudWatchLogsLogGroup:
+              LogGroupArn: !GetAtt OrderWorkflowLogs.Arn
+      # SAM cannot make a state machine role conditional, so the role is explicit.
+      Role: !If [UseLabRole, !Ref LabRoleArn, !GetAtt OrderWorkflowRole.Arn]
+
+  OrderWorkflowRole:
+    Type: AWS::IAM::Role
+    Condition: CreateRoles
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: states.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: invoke-workflow-functions
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: lambda:InvokeFunction
+                Resource:
+                  - !GetAtt ValidateOrderFunction.Arn
+                  - !GetAtt CreateOrderFunction.Arn
+                  - !GetAtt CheckInventoryFunction.Arn
+                  - !GetAtt SimulatePaymentFunction.Arn
+                  - !GetAtt ConfirmOrderFunction.Arn
+                  - !GetAtt FailOrderFunction.Arn
+                  - !GetAtt SendNotificationFunction.Arn
+        - PolicyName: workflow-logging
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - logs:CreateLogDelivery
+                  - logs:GetLogDelivery
+                  - logs:UpdateLogDelivery
+                  - logs:DeleteLogDelivery
+                  - logs:ListLogDeliveries
+                  - logs:PutResourcePolicy
+                  - logs:DescribeResourcePolicies
+                  - logs:DescribeLogGroups
+                Resource: "*"
+
+  # ---------------------------------------------------------------- Public API Lambdas
+  ListBrandsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-list-brands"
+      CodeUri: list-brands/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Layers: [!Ref SharedLayer]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref BrandsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref InventoryTable }
+      Events:
+        Get:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /brands, Method: GET, Auth: { Authorizer: NONE } }
+
+  GetBrandFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-get-brand"
+      CodeUri: get-brand/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Layers: [!Ref SharedLayer]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref BrandsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref InventoryTable }
+      Events:
+        Get:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/brands/{slug}", Method: GET, Auth: { Authorizer: NONE } }
+
+  ListProductsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-list-products"
+      CodeUri: list-products/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Layers: [!Ref SharedLayer]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref BrandsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref InventoryTable }
+      Events:
+        Get:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /products, Method: GET, Auth: { Authorizer: NONE } }
+
+  GetProductFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-get-product"
+      CodeUri: get-product/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Layers: [!Ref SharedLayer]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref BrandsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref InventoryTable }
+      Events:
+        Get:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/products/{productId}", Method: GET, Auth: { Authorizer: NONE } }
+
+  ListReviewsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-list-reviews"
+      CodeUri: list-reviews/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Layers: [!Ref SharedLayer]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref ReviewsTable }
+      Events:
+        Get:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/products/{productId}/reviews", Method: GET, Auth: { Authorizer: NONE } }
+
+  # ---------------------------------------------------------------- Signed-in API Lambdas (JWT)
+  SubmitReviewFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-submit-review"
+      CodeUri: submit-review/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Layers: [!Ref SharedLayer]
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref ReviewsTable }
+        - DynamoDBCrudPolicy: { TableName: !Ref InventoryTable }
+      Events:
+        Post:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/products/{productId}/reviews", Method: POST }
+
+  CartGetFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-cart-get"
+      CodeUri: cart-get/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Layers: [!Ref SharedLayer]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref CartsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref InventoryTable }
+        - DynamoDBReadPolicy: { TableName: !Ref BrandsTable }
+      Events:
+        Get:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /cart, Method: GET }
+
+  CartAddFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-cart-add"
+      CodeUri: cart-add/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Layers: [!Ref SharedLayer]
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref CartsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref InventoryTable }
+        - DynamoDBReadPolicy: { TableName: !Ref BrandsTable }
+      Events:
+        Post:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /cart/items, Method: POST }
+
+  CartUpdateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-cart-update"
+      CodeUri: cart-update/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Layers: [!Ref SharedLayer]
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref CartsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref InventoryTable }
+        - DynamoDBReadPolicy: { TableName: !Ref BrandsTable }
+      Events:
+        Patch:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/cart/items/{productId}", Method: PATCH }
+
+  CartRemoveFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-cart-remove"
+      CodeUri: cart-remove/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Layers: [!Ref SharedLayer]
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref CartsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref InventoryTable }
+        - DynamoDBReadPolicy: { TableName: !Ref BrandsTable }
+      Events:
+        Delete:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: "/cart/items/{productId}", Method: DELETE }
+
+  ListMyOrdersFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-list-my-orders"
+      CodeUri: list-my-orders/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Layers: [!Ref SharedLayer]
+      Policies:
+        - DynamoDBReadPolicy: { TableName: !Ref OrdersTable }
+      Events:
+        Get:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /orders, Method: GET }
+
+  CheckoutFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-checkout"
+      CodeUri: checkout/
+      Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Layers: [!Ref SharedLayer]
+      # HTTP API integrations time out at 30 seconds.
+      Timeout: 28
+      Environment:
+        Variables:
+          STATE_MACHINE_ARN: !Ref OrderWorkflow
+      Policies:
+        - DynamoDBCrudPolicy: { TableName: !Ref CartsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref InventoryTable }
+        - DynamoDBReadPolicy: { TableName: !Ref BrandsTable }
+        - DynamoDBReadPolicy: { TableName: !Ref OrdersTable }
+        - Statement:
+            - Effect: Allow
+              Action: states:StartSyncExecution
+              Resource: !Ref OrderWorkflow
+      Events:
+        Post:
+          Type: HttpApi
+          Properties: { ApiId: !Ref Api, Path: /checkout, Method: POST }
+
+Outputs:
+  ApiUrl:
+    Description: Value for NEXT_PUBLIC_API_URL
+    Value: !Sub "https://${Api}.execute-api.${AWS::Region}.amazonaws.com"
+  UserPoolId:
+    Description: Value for NEXT_PUBLIC_COGNITO_USER_POOL_ID
+    Value: !Ref UserPool
+  UserPoolClientId:
+    Description: Value for NEXT_PUBLIC_COGNITO_CLIENT_ID
+    Value: !Ref UserPoolClient
+  ImagesBucketName:
+    Value: !Ref ImagesBucket
+  ImagesBaseUrl:
+    Description: Public base URL for uploaded images and logos
+    Value: !Sub "https://${ImagesDistribution.DomainName}"
+  InventoryTableName:
+    Value: !Ref InventoryTable
+  BrandsTableName:
+    Value: !Ref BrandsTable
+  OrdersTableName:
+    Value: !Ref OrdersTable
+  StateMachineArn:
+    Value: !Ref OrderWorkflow

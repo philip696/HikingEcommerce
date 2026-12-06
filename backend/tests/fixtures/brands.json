@@ -1,0 +1,37 @@
+[
+  {
+    "brandId": "brand-ridgeline",
+    "name": "Ridgeline Works",
+    "slug": "ridgeline",
+    "logo": "logos/ridgeline.svg",
+    "blurb": "Load-carrying packs built around a frame that moves with you, from short loops to week-long traverses."
+  },
+  {
+    "brandId": "brand-fernhollow",
+    "name": "Fernhollow",
+    "slug": "fernhollow",
+    "logo": "logos/fernhollow.svg",
+    "blurb": "Layers in merino and recycled nylon for long days in weather that changes its mind."
+  },
+  {
+    "brandId": "brand-basalt",
+    "name": "Basalt & Co",
+    "slug": "basalt",
+    "logo": "logos/basalt.svg",
+    "blurb": "Boots and trail shoes with sticky rubber, steady heels and room for tired feet."
+  },
+  {
+    "brandId": "brand-northfold",
+    "name": "Northfold",
+    "slug": "northfold",
+    "logo": "logos/northfold.svg",
+    "blurb": "Light shelters that pitch fast in wind and pack down small."
+  },
+  {
+    "brandId": "brand-kettle-peak",
+    "name": "Kettle Peak",
+    "slug": "kettle-peak",
+    "logo": "logos/kettle-peak.svg",
+    "blurb": "Stoves, pots and camp kitchen gear that boil fast and clean up easily."
+  }
+]

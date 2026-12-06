@@ -1,0 +1,212 @@
+{
+  "Comment": "E-commerce Order Fulfillment Workflow (Express, called with StartSyncExecution)",
+  "StartAt": "ValidateOrder",
+  "States": {
+    "ValidateOrder": {
+      "Type": "Task",
+      "Resource": "${ValidateOrderArn}",
+      "Next": "IsOrderValid",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ]
+    },
+    "IsOrderValid": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.valid",
+          "BooleanEquals": true,
+          "Next": "CreateOrder"
+        }
+      ],
+      "Default": "PrepareInvalidOrder"
+    },
+    "PrepareInvalidOrder": {
+      "Type": "Pass",
+      "Parameters": {
+        "orderId.$": "$.orderId",
+        "status": "REJECTED",
+        "reason": "Invalid order information"
+      },
+      "Next": "NotifyFailure"
+    },
+    "CreateOrder": {
+      "Type": "Task",
+      "Resource": "${CreateOrderArn}",
+      "Next": "CheckInventory"
+    },
+    "CheckInventory": {
+      "Type": "Task",
+      "Resource": "${CheckInventoryArn}",
+      "Next": "IsStockAvailable",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "PrepareProcessingFailure"
+        }
+      ]
+    },
+    "IsStockAvailable": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.available",
+          "BooleanEquals": true,
+          "Next": "SimulatePayment"
+        }
+      ],
+      "Default": "PrepareInventoryFailure"
+    },
+    "PrepareInventoryFailure": {
+      "Type": "Pass",
+      "Parameters": {
+        "orderId.$": "$.orderId",
+        "reason.$": "$.reason",
+        "status": "FAILED"
+      },
+      "Next": "FailOrder"
+    },
+    "SimulatePayment": {
+      "Type": "Task",
+      "Resource": "${SimulatePaymentArn}",
+      "Next": "IsPaymentSuccessful",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "PrepareProcessingFailure"
+        }
+      ]
+    },
+    "IsPaymentSuccessful": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.paymentSuccessful",
+          "BooleanEquals": true,
+          "Next": "ConfirmOrder"
+        }
+      ],
+      "Default": "PreparePaymentFailure"
+    },
+    "PreparePaymentFailure": {
+      "Type": "Pass",
+      "Parameters": {
+        "orderId.$": "$.orderId",
+        "reason.$": "$.reason",
+        "status": "FAILED"
+      },
+      "Next": "FailOrder"
+    },
+    "ConfirmOrder": {
+      "Type": "Task",
+      "Resource": "${ConfirmOrderArn}",
+      "Next": "NotifySuccess",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "TransactionConflict"
+          ],
+          "IntervalSeconds": 1,
+          "MaxAttempts": 3,
+          "BackoffRate": 2
+        }
+      ],
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "TransactionCanceledException"
+          ],
+          "ResultPath": "$.error",
+          "Next": "PrepareStockRaceFailure"
+        },
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.error",
+          "Next": "PrepareConfirmFailure"
+        }
+      ]
+    },
+    "PrepareStockRaceFailure": {
+      "Type": "Pass",
+      "Parameters": {
+        "orderId.$": "$.orderId",
+        "reason": "Insufficient inventory",
+        "status": "FAILED"
+      },
+      "Next": "FailOrder"
+    },
+    "PrepareConfirmFailure": {
+      "Type": "Pass",
+      "Parameters": {
+        "orderId.$": "$.orderId",
+        "reason": "Order could not be confirmed",
+        "status": "FAILED"
+      },
+      "Next": "FailOrder"
+    },
+    "PrepareProcessingFailure": {
+      "Type": "Pass",
+      "Parameters": {
+        "orderId.$": "$.orderId",
+        "reason": "Order could not be processed",
+        "status": "FAILED"
+      },
+      "Next": "FailOrder"
+    },
+    "FailOrder": {
+      "Type": "Task",
+      "Resource": "${FailOrderArn}",
+      "Next": "NotifyFailure"
+    },
+    "NotifySuccess": {
+      "Type": "Task",
+      "Resource": "${SendNotificationArn}",
+      "Next": "OrderCompleted",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.notificationError",
+          "Next": "OrderCompleted"
+        }
+      ]
+    },
+    "NotifyFailure": {
+      "Type": "Task",
+      "Resource": "${SendNotificationArn}",
+      "Next": "OrderFailed",
+      "Catch": [
+        {
+          "ErrorEquals": [
+            "States.ALL"
+          ],
+          "ResultPath": "$.notificationError",
+          "Next": "OrderFailed"
+        }
+      ]
+    },
+    "OrderCompleted": {
+      "Type": "Succeed"
+    },
+    "OrderFailed": {
+      "Type": "Succeed"
+    }
+  }
+}

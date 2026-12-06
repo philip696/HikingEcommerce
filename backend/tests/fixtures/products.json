@@ -1,0 +1,134 @@
+[
+  {
+    "productID": "ridgeline-ascent-38",
+    "name": "Ascent 38 pack",
+    "brandId": "brand-ridgeline",
+    "category": "Backpacks",
+    "priceCents": 18900,
+    "stock": 14,
+    "description": "A 38 litre pack for big day hikes and light overnights. The suspended mesh back keeps air moving and the hip belt carries the weight.",
+    "specs": { "Volume": "38 L", "Weight": "1.15 kg", "Torso range": "41 to 53 cm", "Fabric": "210D recycled ripstop nylon" },
+    "images": []
+  },
+  {
+    "productID": "ridgeline-traverse-55",
+    "name": "Traverse 55 pack",
+    "brandId": "brand-ridgeline",
+    "category": "Backpacks",
+    "priceCents": 24900,
+    "stock": 6,
+    "description": "A 55 litre trekking pack with an adjustable frame, a sleeping bag compartment and a lid that detaches into a hip pack.",
+    "specs": { "Volume": "55 L", "Weight": "1.85 kg", "Torso range": "43 to 56 cm", "Fabric": "420D recycled nylon" },
+    "images": []
+  },
+  {
+    "productID": "ridgeline-day-loop-22",
+    "name": "Day Loop 22 pack",
+    "brandId": "brand-ridgeline",
+    "category": "Backpacks",
+    "priceCents": 9900,
+    "stock": 3,
+    "description": "A simple 22 litre daypack with a hydration sleeve, two side pockets and a stretch front pocket for a layer.",
+    "specs": { "Volume": "22 L", "Weight": "620 g", "Fabric": "100D recycled ripstop nylon" },
+    "images": []
+  },
+  {
+    "productID": "fernhollow-merino-crew",
+    "name": "Merino base layer crew",
+    "brandId": "brand-fernhollow",
+    "category": "Apparel",
+    "priceCents": 8500,
+    "stock": 25,
+    "description": "A midweight merino crew that stays warm when damp and does not hold on to smells after several days on the trail.",
+    "specs": { "Material": "100% merino wool, 190 g/m2", "Fit": "Next to skin", "Care": "Machine wash cold" },
+    "images": []
+  },
+  {
+    "productID": "fernhollow-drift-shell",
+    "name": "Drift rain shell",
+    "brandId": "brand-fernhollow",
+    "category": "Apparel",
+    "priceCents": 17900,
+    "stock": 9,
+    "description": "A three layer waterproof shell with pit zips and a helmet compatible hood. Packs into its own chest pocket.",
+    "specs": { "Waterproof rating": "20,000 mm", "Weight": "340 g", "Fabric": "Recycled nylon, PFC-free membrane" },
+    "images": []
+  },
+  {
+    "productID": "fernhollow-canopy-fleece",
+    "name": "Canopy fleece hoodie",
+    "brandId": "brand-fernhollow",
+    "category": "Apparel",
+    "priceCents": 11900,
+    "stock": 0,
+    "description": "A grid fleece hoodie that breathes on the climb and keeps you warm at the top. Thumb loops and a snug, low profile hood.",
+    "specs": { "Material": "Recycled polyester grid fleece", "Weight": "310 g", "Fit": "Regular" },
+    "images": []
+  },
+  {
+    "productID": "basalt-scree-mid",
+    "name": "Scree mid boot",
+    "brandId": "brand-basalt",
+    "category": "Footwear",
+    "priceCents": 21000,
+    "stock": 11,
+    "description": "A waterproof mid boot with a stiff shank for rocky ground and a wide toe box for long descents.",
+    "specs": { "Weight per pair": "1.1 kg", "Drop": "12 mm", "Lining": "Waterproof breathable membrane", "Outsole": "Basalt high-friction rubber" },
+    "images": []
+  },
+  {
+    "productID": "basalt-talus-runner",
+    "name": "Talus trail runner",
+    "brandId": "brand-basalt",
+    "category": "Footwear",
+    "priceCents": 14500,
+    "stock": 4,
+    "description": "A light trail shoe with 5 mm lugs and a rock plate. Drains fast after stream crossings.",
+    "specs": { "Weight per pair": "580 g", "Drop": "6 mm", "Lug depth": "5 mm" },
+    "images": []
+  },
+  {
+    "productID": "northfold-ridge-2",
+    "name": "Ridge 2 tent",
+    "brandId": "brand-northfold",
+    "category": "Shelter",
+    "priceCents": 38900,
+    "stock": 5,
+    "description": "A freestanding two person tent with two doors, two vestibules and a single hubbed pole that pitches in minutes.",
+    "specs": { "Sleeps": "2", "Packed weight": "1.6 kg", "Floor area": "2.8 m2", "Peak height": "102 cm" },
+    "images": []
+  },
+  {
+    "productID": "northfold-lark-1",
+    "name": "Lark 1 ultralight tent",
+    "brandId": "brand-northfold",
+    "category": "Shelter",
+    "priceCents": 31900,
+    "stock": 8,
+    "description": "A one person shelter that pitches with trekking poles. Silnylon fly, full mesh inner and enough room to sit up.",
+    "specs": { "Sleeps": "1", "Packed weight": "780 g", "Floor area": "1.9 m2", "Poles": "Uses two trekking poles" },
+    "images": []
+  },
+  {
+    "productID": "kettle-peak-pocket-stove",
+    "name": "Pocket canister stove",
+    "brandId": "brand-kettle-peak",
+    "category": "Cooking",
+    "priceCents": 5900,
+    "stock": 30,
+    "description": "A folding canister stove with a wide burner and a piezo igniter. Boils a litre in about four minutes.",
+    "specs": { "Weight": "88 g", "Fuel": "Isobutane-propane canister", "Boil time": "About 4 min per litre" },
+    "images": []
+  },
+  {
+    "productID": "kettle-peak-ti-pot-750",
+    "name": "Titanium pot 750",
+    "brandId": "brand-kettle-peak",
+    "category": "Cooking",
+    "priceCents": 4500,
+    "stock": 18,
+    "description": "A 750 ml titanium pot with a strainer lid and folding handles. A small fuel canister and stove fit inside.",
+    "specs": { "Capacity": "750 ml", "Weight": "102 g", "Material": "Titanium" },
+    "images": []
+  }
+]

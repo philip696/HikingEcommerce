@@ -1,0 +1,251 @@
+Product_ID,Category,Product_Name,Brand,Price_USD,Image_URLs
+APP001,Apparel,Torrentshell 3L Rain Jacket,Patagonia,189,images/APP001.jpg
+APP002,Apparel,Granite Crest Rain Jacket,Patagonia,289,images/APP002.jpg
+APP003,Apparel,Nano Puff Jacket,Patagonia,229,images/APP003.jpg
+APP004,Apparel,Down Sweater Hoody,Patagonia,329,images/APP004.jpg
+APP005,Apparel,R1 Air Full-Zip Hoody,Patagonia,169,images/APP005.jpg
+APP006,Apparel,Capilene Cool Daily Shirt,Patagonia,45,images/APP006.jpg
+APP007,Apparel,Capilene Midweight Crew,Patagonia,89,images/APP007.jpg
+APP008,Apparel,Terravia Trail Pants,Patagonia,139,images/APP008.jpg
+APP009,Apparel,Terravia Peak Pants,Patagonia,179,images/APP009.jpg
+APP010,Apparel,Quandary Shorts,Patagonia,89,images/APP010.jpg
+APP011,Apparel,Beta AR Jacket,Arc'teryx,750,images/APP011.jpg
+APP012,Apparel,Beta LT Jacket,Arc'teryx,600,images/APP012.jpg
+APP013,Apparel,Gamma Lightweight Hoody,Arc'teryx,250,images/APP013.jpg
+APP014,Apparel,Atom Hoody,Arc'teryx,300,images/APP014.jpg
+APP015,Apparel,Cerium Hoody,Arc'teryx,400,images/APP015.jpg
+APP016,Apparel,Motus Crew Shirt,Arc'teryx,80,images/APP016.jpg
+APP017,Apparel,Cormac Hoody,Arc'teryx,100,images/APP017.jpg
+APP018,Apparel,Gamma Pant,Arc'teryx,200,images/APP018.jpg
+APP019,Apparel,Gamma Quick Dry Short,Arc'teryx,120,images/APP019.jpg
+APP020,Apparel,Rho LT Zip Neck,Arc'teryx,100,images/APP020.jpg
+APP021,Apparel,PreCip Eco Jacket,Marmot,120,images/APP021.jpg
+APP022,Apparel,Minimalist Pro Jacket,Marmot,350,images/APP022.jpg
+APP023,Apparel,Superalloy Bio Rain Jacket,Marmot,225,images/APP023.jpg
+APP024,Apparel,Highlander Hoody,Marmot,275,images/APP024.jpg
+APP025,Apparel,Guides Down Hoody,Marmot,300,images/APP025.jpg
+APP026,Apparel,Echo Hoodie,Outdoor Research,90,images/APP026.jpg
+APP027,Apparel,Ferrosi Pants,Outdoor Research,110,images/APP027.jpg
+APP028,Apparel,Ferrosi Shorts,Outdoor Research,85,images/APP028.jpg
+APP029,Apparel,Foray 3L Jacket,Outdoor Research,250,images/APP029.jpg
+APP030,Apparel,Helium Rain Jacket,Outdoor Research,170,images/APP030.jpg
+APP031,Apparel,Flight Stride Jacket,The North Face,180,
+APP032,Apparel,Antora Rain Jacket,The North Face,120,images/APP032.jpg
+APP033,Apparel,Alta Vista Jacket,The North Face,130,images/APP033.jpg
+APP034,Apparel,Summit Series Futurefleece Hoodie,The North Face,180,images/APP034.jpg
+APP035,Apparel,Canyonlands Full-Zip Jacket,The North Face,100,images/APP035.jpg
+APP036,Apparel,Vectiv Infinite 2.0 Hoodie,The North Face,110,images/APP036.jpg
+APP037,Apparel,Quandary Joggers,Patagonia,119,images/APP037.jpg
+APP038,Apparel,Active Pursuits Leggings,Columbia,60,images/APP038.jpg
+APP039,Apparel,Silver Ridge Utility Pants,Columbia,70,images/APP039.jpg
+APP040,Apparel,Silver Ridge Utility Shorts,Columbia,50,images/APP040.jpg
+APP041,Apparel,Watertight II Jacket,Columbia,75,images/APP041.jpg
+APP042,Apparel,Powder Lite II Hooded Jacket,Columbia,150,images/APP042.jpg
+APP043,Apparel,PFG Tamiami II Shirt,Columbia,60,images/APP043.jpg
+APP044,Apparel,Merino 200 Oasis Long Sleeve Crewe,Icebreaker,120,images/APP044.jpg
+APP045,Apparel,Merino 200 Oasis Leggings,Icebreaker,120,images/APP045.jpg
+APP046,Apparel,Hike Light Cushion Crew Socks,Smartwool,24,images/APP046.jpg
+APP047,Apparel,Hike Classic Edition Extra Cushion Crew Socks,Smartwool,25,images/APP047.jpg
+APP048,Apparel,260 Tech Long Sleeve Crewe,Icebreaker,140,images/APP048.jpg
+APP049,Apparel,Active Fleece Pro Jacket,Mammut,180,images/APP049.jpg
+APP050,Apparel,MT100 Down Jacket,Forclaz,90,images/APP050.jpg
+BAG001,Backpacks,Atmos AG 50,Osprey,350,images/BAG001.jpg
+BAG002,Backpacks,Atmos AG 65,Osprey,370,images/BAG002.jpg
+BAG003,Backpacks,Aura AG 50,Osprey,350,images/BAG003.jpg
+BAG004,Backpacks,Aura AG 65,Osprey,370,images/BAG004.jpg
+BAG005,Backpacks,Aether 55,Osprey,350,images/BAG005.jpg
+BAG006,Backpacks,Aether 65,Osprey,370,images/BAG006.jpg
+BAG007,Backpacks,Aether Plus 70,Osprey,450,images/BAG007.jpg
+BAG008,Backpacks,Aether Plus 85,Osprey,480,images/BAG008.jpg
+BAG009,Backpacks,Ariel 55,Osprey,350,images/BAG009.jpg
+BAG010,Backpacks,Ariel 65,Osprey,370,images/BAG010.jpg
+BAG011,Backpacks,Talon 22,Osprey,160,images/BAG011.jpg
+BAG012,Backpacks,Tempest 20,Osprey,160,images/BAG012.jpg
+BAG013,Backpacks,Stratos 36,Osprey,240,images/BAG013.jpg
+BAG014,Backpacks,Sirrus 36,Osprey,240,images/BAG014.jpg
+BAG015,Backpacks,Hikelite 18,Osprey,125,images/BAG015.jpg
+BAG016,Backpacks,Hikelite 26,Osprey,135,images/BAG016.jpg
+BAG017,Backpacks,Kestrel 38,Osprey,220,images/BAG017.jpg
+BAG018,Backpacks,Kestrel 48,Osprey,240,images/BAG018.jpg
+BAG019,Backpacks,Kyte 38,Osprey,220,images/BAG019.jpg
+BAG020,Backpacks,Kyte 48,Osprey,240,images/BAG020.jpg
+BAG021,Backpacks,Batac 24L Daypack,Cotopaxi,90,images/BAG021.jpg
+BAG022,Backpacks,Elqui 24L Daypack,Cotopaxi,100,images/BAG022.jpg
+BAG023,Backpacks,Elqui 18L Daypack,Cotopaxi,90,images/BAG023.jpg
+BAG024,Backpacks,Arenal 32L Backpack,Cotopaxi,195,images/BAG024.jpg
+BAG025,Backpacks,Allpa 35L Travel Pack,Cotopaxi,200,images/BAG025.jpg
+BAG026,Backpacks,Crown3 60,Granite Gear,280,images/BAG026.jpg
+BAG027,Backpacks,Blaze 60,Granite Gear,345,images/BAG027.jpg
+BAG028,Backpacks,Virga 3 26L,Granite Gear,180,images/BAG028.jpg
+BAG029,Backpacks,Perimeter 35L,Granite Gear,230,images/BAG029.jpg
+BAG030,Backpacks,Dagger 22L Daypack,Granite Gear,120,images/BAG030.jpg
+BAG031,Backpacks,Unbound 40L,Hyperlite Mountain Gear,385,images/BAG031.jpg
+BAG032,Backpacks,Southwest 40,Hyperlite Mountain Gear,379,images/BAG032.jpg
+BAG033,Backpacks,Southwest 55,Hyperlite Mountain Gear,399,images/BAG033.jpg
+BAG034,Backpacks,Windrider 40,Hyperlite Mountain Gear,379,images/BAG034.jpg
+BAG035,Backpacks,Junction 40,Hyperlite Mountain Gear,379,images/BAG035.jpg
+BAG036,Backpacks,Exos 58,Osprey,285,images/BAG036.jpg
+BAG037,Backpacks,Eja 58,Osprey,285,images/BAG037.jpg
+BAG038,Backpacks,Gregory Baltoro 65,Gregory,360,images/BAG038.jpg
+BAG039,Backpacks,Gregory Deva 60,Gregory,360,images/BAG039.jpg
+BAG040,Backpacks,Zulu 40,Gregory,190,images/BAG040.jpg
+BAG041,Backpacks,Jade 38,Gregory,190,images/BAG041.jpg
+BAG042,Backpacks,Paragon 58,Gregory,270,images/BAG042.jpg
+BAG043,Backpacks,Maven 55,Gregory,270,images/BAG043.jpg
+BAG044,Backpacks,Trail 40 Pack,REI Co-op,159,images/BAG044.jpg
+BAG045,Backpacks,Flash 22,REI Co-op,60,images/BAG045.jpg
+BAG046,Backpacks,Flash 55,REI Co-op,199,images/BAG046.jpg
+BAG047,Backpacks,NH500 Escape 32L,Quechua,90,images/BAG047.jpg
+BAG048,Backpacks,NH500 Escape 16L,Quechua,50,images/BAG048.jpg
+BAG049,Backpacks,AllTrail 25L,Thule,140,images/BAG049.jpg
+BAG050,Backpacks,Trail Model Day Hiking Pack,L.L.Bean,90,images/BAG050.jpg
+COO001,Cooking,Flash 1.0L Cooking System,Jetboil,145,images/COO001.jpg
+COO002,Cooking,MiniMo Cooking System,Jetboil,170,images/COO002.jpg
+COO003,Cooking,Stash Cooking System,Jetboil,150,images/COO003.jpg
+COO004,Cooking,MicroMo Cooking System,Jetboil,160,images/COO004.jpg
+COO005,Cooking,Zip Cooking System,Jetboil,100,images/COO005.jpg
+COO006,Cooking,Genesis Basecamp System,Jetboil,400,images/COO006.jpg
+COO007,Cooking,MightyMo Stove,Jetboil,60,images/COO007.jpg
+COO008,Cooking,Stacked Pot Support,Jetboil,20,images/COO008.jpg
+COO009,Cooking,Summit Skillet,Jetboil,45,images/COO009.jpg
+COO010,Cooking,TrailCook 1.2L Pot,Jetboil,45,images/COO010.jpg
+COO011,Cooking,PocketRocket 2 Stove,MSR,50,images/COO011.jpg
+COO012,Cooking,PocketRocket Deluxe Stove,MSR,85,images/COO012.jpg
+COO013,Cooking,WindBurner Personal Stove System,MSR,190,images/COO013.jpg
+COO014,Cooking,WindBurner Duo Stove System,MSR,260,images/COO014.jpg
+COO015,Cooking,WhisperLite International Stove,MSR,160,images/COO015.jpg
+COO016,Cooking,WhisperLite Universal Stove,MSR,220,images/COO016.jpg
+COO017,Cooking,DragonFly Stove,MSR,190,images/COO017.jpg
+COO018,Cooking,Trail Lite Duo System,MSR,100,images/COO018.jpg
+COO019,Cooking,Alpine 2 Pot Set,MSR,78,images/COO019.jpg
+COO020,Cooking,Titan Kettle,MSR,65,images/COO020.jpg
+COO021,Cooking,WindMaster Stove,Soto,75,images/COO021.jpg
+COO022,Cooking,Amicus Stove,Soto,45,images/COO022.jpg
+COO023,Cooking,Fusion Trek Stove,Soto,100,images/COO023.jpg
+COO024,Cooking,New River Pot,Soto,35,images/COO024.jpg
+COO025,Cooking,Thermostack Cook Set Combo,Soto,90,images/COO025.jpg
+COO026,Cooking,GigaPower 2.0 Stove,Snow Peak,55,images/COO026.jpg
+COO027,Cooking,LiteMax Titanium Stove,Snow Peak,60,images/COO027.jpg
+COO028,Cooking,Trek 700 Titanium Cookset,Snow Peak,45,images/COO028.jpg
+COO029,Cooking,Trek 900 Titanium Cookset,Snow Peak,55,images/COO029.jpg
+COO030,Cooking,Titanium Spork,Snow Peak,10,images/COO030.jpg
+COO031,Cooking,Alu 1.5L Pot,Primus,45,images/COO031.jpg
+COO032,Cooking,Essential Trail Stove,Primus,40,images/COO032.jpg
+COO033,Cooking,Lite Plus Stove System,Primus,130,images/COO033.jpg
+COO034,Cooking,PrimeTech Stove Set 2.3L,Primus,180,images/COO034.jpg
+COO035,Cooking,OmniLite Ti Stove,Primus,250,images/COO035.jpg
+COO036,Cooking,FireMaple Blade 2 Stove,Fire-Maple,70,images/COO036.jpg
+COO037,Cooking,Fixed Star 1 Stove System,Fire-Maple,45,images/COO037.jpg
+COO038,Cooking,Petrel Ultralight Pot,Fire-Maple,35,images/COO038.jpg
+COO039,Cooking,X2 Pro Cooking System,Fire-Maple,110,images/COO039.jpg
+COO040,Cooking,Antarcti 1.5L Cookware Set,Fire-Maple,55,images/COO040.jpg
+COO041,Cooking,Trail Lite Solo Cook Set,MSR,70,images/COO041.jpg
+COO042,Cooking,Ceramic Solo Pot,GSI Outdoors,40,images/COO042.jpg
+COO043,Cooking,Pinnacle Camper Cookset,GSI Outdoors,150,images/COO043.jpg
+COO044,Cooking,Halulite Minimalist Cookset,GSI Outdoors,40,images/COO044.jpg
+COO045,Cooking,Bugaboo Base Camper Small,GSI Outdoors,100,images/COO045.jpg
+COO046,Cooking,X-Mug,Sea to Summit,15,images/COO046.jpg
+COO047,Cooking,X-Pot 2.8L,Sea to Summit,70,images/COO047.jpg
+COO048,Cooking,Frontier UL Collapsible One Pot,Sea to Summit,70,images/COO048.jpg
+COO049,Cooking,AlphaLight Long Spork,Sea to Summit,13,images/COO049.jpg
+COO050,Cooking,Frontier UL 2-Piece Cutlery Set,Sea to Summit,20,images/COO050.jpg
+FOT001,Footwear,Moab 3 Waterproof,Merrell,150,images/FOT001.jpg
+FOT002,Footwear,Moab 3 Mid Waterproof,Merrell,160,images/FOT002.jpg
+FOT003,Footwear,Moab Speed 2,Merrell,140,images/FOT003.jpg
+FOT004,Footwear,Moab Speed 2 GORE-TEX,Merrell,175,images/FOT004.jpg
+FOT005,Footwear,Moab Adventure 3 Waterproof,Merrell,140,images/FOT005.jpg
+FOT006,Footwear,Speed Strike 2,Merrell,100,images/FOT006.jpg
+FOT007,Footwear,Nova 3,Merrell,120,images/FOT007.jpg
+FOT008,Footwear,Agility Peak 5,Merrell,140,images/FOT008.jpg
+FOT009,Footwear,MQM 3 Mid GORE-TEX,Merrell,180,images/FOT009.jpg
+FOT010,Footwear,Thermo Chill Mid Waterproof,Merrell,140,images/FOT010.jpg
+FOT011,Footwear,Targhee IV Waterproof,KEEN,170,images/FOT011.jpg
+FOT012,Footwear,Targhee IV Mid Waterproof,KEEN,190,images/FOT012.jpg
+FOT013,Footwear,Targhee Apex Waterproof,KEEN,180,images/FOT013.jpg
+FOT014,Footwear,NXIS EVO Waterproof,KEEN,160,images/FOT014.jpg
+FOT015,Footwear,Zionic NXT Waterproof,KEEN,180,images/FOT015.jpg
+FOT016,Footwear,Pyrenees Waterproof,KEEN,180,images/FOT016.jpg
+FOT017,Footwear,Circadia Mid Waterproof,KEEN,140,images/FOT017.jpg
+FOT018,Footwear,Voyageur Hiking Shoe,KEEN,145,images/FOT018.jpg
+FOT019,Footwear,Newport H2 Sandal,KEEN,130,images/FOT019.jpg
+FOT020,Footwear,Uneek Sandal,KEEN,140,images/FOT020.jpg
+FOT021,Footwear,X Ultra 4 GTX,Salomon,165,images/FOT021.jpg
+FOT022,Footwear,X Ultra 4 Mid GTX,Salomon,175,images/FOT022.jpg
+FOT023,Footwear,Quest 4 GORE-TEX,Salomon,230,images/FOT023.jpg
+FOT024,Footwear,Outpulse GORE-TEX,Salomon,160,images/FOT024.jpg
+FOT025,Footwear,Elixir Activ Mid GORE-TEX,Salomon,180,images/FOT025.jpg
+FOT026,Footwear,Speedcross 6,Salomon,140,images/FOT026.jpg
+FOT027,Footwear,Sense Ride 5,Salomon,130,images/FOT027.jpg
+FOT028,Footwear,Ultra Glide 3,Salomon,160,images/FOT028.jpg
+FOT029,Footwear,Genesis,Salomon,150,images/FOT029.jpg
+FOT030,Footwear,XA Pro 3D V9,Salomon,150,images/FOT030.jpg
+FOT031,Footwear,Lone Peak 9,Altra,140,images/FOT031.jpg
+FOT032,Footwear,Olympus 6,Altra,180,images/FOT032.jpg
+FOT033,Footwear,Timp 5,Altra,160,images/FOT033.jpg
+FOT034,Footwear,Experience Wild 2,Altra,140,images/FOT034.jpg
+FOT035,Footwear,Superior 7,Altra,130,images/FOT035.jpg
+FOT036,Footwear,Speedgoat 6,HOKA,155,images/FOT036.jpg
+FOT037,Footwear,Anacapa 2 Mid GTX,HOKA,195,images/FOT037.jpg
+FOT038,Footwear,Kaha 2 GTX,HOKA,240,images/FOT038.jpg
+FOT039,Footwear,Challenger 8,HOKA,150,images/FOT039.jpg
+FOT040,Footwear,Mafate Speed 4,HOKA,185,images/FOT040.jpg
+FOT041,Footwear,Terrex Free Hiker 2,Adidas,200,images/FOT041.jpg
+FOT042,Footwear,Terrex Swift R3 GTX,Adidas,160,images/FOT042.jpg
+FOT043,Footwear,Terrex AX4 GTX,Adidas,120,images/FOT043.jpg
+FOT044,Footwear,Terrex Agravic 3,Adidas,140,images/FOT044.jpg
+FOT045,Footwear,Mountain 600,Danner,220,images/FOT045.jpg
+FOT046,Footwear,Firebrand II B-Dry,Oboz,175,images/FOT046.jpg
+FOT047,Footwear,Sawtooth X Low Waterproof,Oboz,160,images/FOT047.jpg
+FOT048,Footwear,Bridger Mid B-Dry,Oboz,200,images/FOT048.jpg
+FOT049,Footwear,Rush TRK GTX,Scarpa,220,images/FOT049.jpg
+FOT050,Footwear,Zodiac Plus GTX,Scarpa,300,images/FOT050.jpg
+SHL001,Shelter,Copper Spur HV UL1,Big Agnes,430,images/SHL001.jpg
+SHL002,Shelter,Copper Spur HV UL2,Big Agnes,500,images/SHL002.jpg
+SHL003,Shelter,Copper Spur HV UL3,Big Agnes,600,images/SHL003.jpg
+SHL004,Shelter,Tiger Wall UL2,Big Agnes,400,images/SHL004.jpg
+SHL005,Shelter,Tiger Wall UL3,Big Agnes,500,
+SHL006,Shelter,Fly Creek HV UL1,Big Agnes,370,images/SHL006.jpg
+SHL007,Shelter,Fly Creek HV UL2,Big Agnes,400,images/SHL007.jpg
+SHL008,Shelter,Blacktail 2,Big Agnes,250,images/SHL008.jpg
+SHL009,Shelter,Blacktail 3,Big Agnes,300,images/SHL009.jpg
+SHL010,Shelter,Copper Hotel HV UL2,Big Agnes,650,images/SHL010.jpg
+SHL011,Shelter,Hubba Hubba LT 1,MSR,400,images/SHL011.jpg
+SHL012,Shelter,Hubba Hubba LT 2,MSR,480,images/SHL012.jpg
+SHL013,Shelter,Hubba Hubba LT 3,MSR,600,images/SHL013.jpg
+SHL014,Shelter,Elixir 1,MSR,240,images/SHL014.jpg
+SHL015,Shelter,Elixir 2,MSR,300,images/SHL015.jpg
+SHL016,Shelter,Elixir 3,MSR,380,images/SHL016.jpg
+SHL017,Shelter,FreeLite 1,MSR,450,images/SHL017.jpg
+SHL018,Shelter,FreeLite 2,MSR,550,images/SHL018.jpg
+SHL019,Shelter,Access 2,MSR,700,images/SHL019.jpg
+SHL020,Shelter,Remote 2,MSR,800,images/SHL020.jpg
+SHL021,Shelter,Hornet OSMO 1P,NEMO,370,images/SHL021.jpg
+SHL022,Shelter,Hornet OSMO 2P,NEMO,430,images/SHL022.jpg
+SHL023,Shelter,Dragonfly OSMO 1P,NEMO,450,images/SHL023.jpg
+SHL024,Shelter,Dragonfly OSMO 2P,NEMO,550,images/SHL024.jpg
+SHL025,Shelter,Dagger OSMO 2P,NEMO,530,images/SHL025.jpg
+SHL026,Shelter,Dagger OSMO 3P,NEMO,600,images/SHL026.jpg
+SHL027,Shelter,Aurora 2P,NEMO,300,images/SHL027.jpg
+SHL028,Shelter,Aurora 3P,NEMO,350,images/SHL028.jpg
+SHL029,Shelter,Kunai 2P,NEMO,550,images/SHL029.jpg
+SHL030,Shelter,Chogori 2P,NEMO,800,images/SHL030.jpg
+SHL031,Shelter,Marmot Tungsten 1P,Marmot,180,images/SHL031.jpg
+SHL032,Shelter,Marmot Tungsten 2P,Marmot,230,images/SHL032.jpg
+SHL033,Shelter,Marmot Tungsten 3P,Marmot,280,images/SHL033.jpg
+SHL034,Shelter,Limelight 2P,Marmot,300,images/SHL034.jpg
+SHL035,Shelter,Limelight 3P,Marmot,350,images/SHL035.jpg
+SHL036,Shelter,Breeze 2P,Marmot,250,images/SHL036.jpg
+SHL037,Shelter,Talon 2P,Marmot,220,images/SHL037.jpg
+SHL038,Shelter,Strato UL 2P,SlingFin,650,images/SHL038.jpg
+SHL039,Shelter,Portal 2P,SlingFin,700,images/SHL039.jpg
+SHL040,Shelter,Durston X-Mid 1,Durston Gear,240,images/SHL040.jpg
+SHL041,Shelter,Durston X-Mid 2,Durston Gear,280,images/SHL041.jpg
+SHL042,Shelter,Lanshan 1 Pro,3F UL Gear,160,images/SHL042.jpg
+SHL043,Shelter,Lanshan 2 Pro,3F UL Gear,220,images/SHL043.jpg
+SHL044,Shelter,MoTrail Tarp,Hyperlite Mountain Gear,300,images/SHL044.jpg
+SHL045,Shelter,Echo II Shelter System,Hyperlite Mountain Gear,700,images/SHL045.jpg
+SHL046,Shelter,Plex Solo,Zpacks,600,images/SHL046.jpg
+SHL047,Shelter,Duplex,Zpacks,700,images/SHL047.jpg
+SHL048,Shelter,Altaplex,Zpacks,700,images/SHL048.jpg
+SHL049,Shelter,Six Moon Designs Lunar Solo,Six Moon Designs,260,images/SHL049.jpg
+SHL050,Shelter,Gatewood Cape,Six Moon Designs,160,images/SHL050.jpg
