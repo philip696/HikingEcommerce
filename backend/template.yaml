@@ -21,11 +21,19 @@ Parameters:
       the ARN of an existing role every function and the state machine use, for
       example arn:aws:iam::123456789012:role/LabRole. Leave empty to create
       least-privilege roles.
+  UseCloudFront:
+    Type: String
+    Default: "true"
+    AllowedValues: ["true", "false"]
+    Description: >
+      "false" for accounts that block CloudFront, such as AWS Academy Learner Lab.
+      Images are then served straight from S3 and the images bucket allows public reads.
 
 Conditions:
   HasOpsEmail: !Not [!Equals [!Ref OpsEmail, ""]]
   UseLabRole: !Not [!Equals [!Ref LabRoleArn, ""]]
   CreateRoles: !Equals [!Ref LabRoleArn, ""]
+  CdnOn: !Equals [!Ref UseCloudFront, "true"]
 
 Globals:
   Function:
@@ -138,15 +146,16 @@ Resources:
     Properties:
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true
-        BlockPublicPolicy: true
+        BlockPublicPolicy: !If [CdnOn, true, false]
         IgnorePublicAcls: true
-        RestrictPublicBuckets: true
+        RestrictPublicBuckets: !If [CdnOn, true, false]
       BucketEncryption:
         ServerSideEncryptionConfiguration:
           - ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 }
 
   ImagesOriginAccessControl:
     Type: AWS::CloudFront::OriginAccessControl
+    Condition: CdnOn
     Properties:
       OriginAccessControlConfig:
         Name: !Sub "${AWS::StackName}-images-oac"
@@ -156,6 +165,7 @@ Resources:
 
   ImagesDistribution:
     Type: AWS::CloudFront::Distribution
+    Condition: CdnOn
     Properties:
       DistributionConfig:
         Enabled: true
@@ -184,14 +194,21 @@ Resources:
       PolicyDocument:
         Version: "2012-10-17"
         Statement:
-          - Sid: AllowCloudFrontRead
-            Effect: Allow
-            Principal: { Service: cloudfront.amazonaws.com }
-            Action: s3:GetObject
-            Resource: !Sub "${ImagesBucket.Arn}/*"
-            Condition:
-              StringEquals:
-                AWS:SourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${ImagesDistribution}"
+          - !If
+            - CdnOn
+            - Sid: AllowCloudFrontRead
+              Effect: Allow
+              Principal: { Service: cloudfront.amazonaws.com }
+              Action: s3:GetObject
+              Resource: !Sub "${ImagesBucket.Arn}/*"
+              Condition:
+                StringEquals:
+                  AWS:SourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${ImagesDistribution}"
+            - Sid: AllowPublicRead
+              Effect: Allow
+              Principal: "*"
+              Action: s3:GetObject
+              Resource: !Sub "${ImagesBucket.Arn}/*"
 
   # ---------------------------------------------------------------- Accounts
   UserPool:
@@ -619,7 +636,10 @@ Outputs:
     Value: !Ref ImagesBucket
   ImagesBaseUrl:
     Description: Public base URL for uploaded images and logos
-    Value: !Sub "https://${ImagesDistribution.DomainName}"
+    Value: !If
+      - CdnOn
+      - !Sub "https://${ImagesDistribution.DomainName}"
+      - !Sub "https://${ImagesBucket.RegionalDomainName}"
   InventoryTableName:
     Value: !Ref InventoryTable
   BrandsTableName:

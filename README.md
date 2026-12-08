@@ -32,6 +32,10 @@ frontend/                        Next.js 16 (App Router), TypeScript, Tailwind 4
 
 ## Deploy
 
+Using AWS Academy Learner Lab? Skip to
+[Deploy to AWS Academy Learner Lab](#deploy-to-aws-academy-learner-lab).
+To try the store without AWS, see [Run locally](#run-locally).
+
 You need an AWS account with credentials configured, the
 [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html),
 the AWS CLI, Python 3.12 and Node.js 20 or newer. Everything deploys to
@@ -62,7 +66,7 @@ Answers for the guided prompts:
 | Stack name | `switchback` (the seed step uses this name) |
 | Parameter FrontendOrigin | `http://localhost:3000` for local development, or your hosted frontend's origin, for example `https://shop.example.com` |
 | Parameter OpsEmail | an email for the ops order notifications, or leave empty |
-| Parameter LabRoleArn | leave empty in a normal account. In AWS Academy Learner Lab, see "Deploy to AWS Academy Learner Lab" below |
+| Parameter LabRoleArn | leave empty in a normal account. In AWS Academy Learner Lab, follow "Deploy to AWS Academy Learner Lab" below instead |
 | Allow SAM CLI IAM role creation | `y` |
 | "... may not have authorization defined, Is this okay?" | `y` for each public read function (brands, products, reviews list). Those routes are public on purpose. |
 | Save arguments to configuration file | `y` |
@@ -121,61 +125,97 @@ cart.
 
 ## Deploy to AWS Academy Learner Lab
 
-Learner Lab accounts cannot create IAM roles and only work in `us-east-1`
-and `us-west-2`. Instead, set the `LabRoleArn` parameter: every function and
-the state machine then use the lab's existing `LabRole`, and the stack
-creates no roles. Everything else is the same as "Deploy" above.
+Learner Lab cannot create IAM roles and blocks CloudFront, so the deploy sets
+two parameters:
 
-1. Start the lab and wait until the dot next to "AWS" turns green.
-2. Open "AWS Details", then "AWS CLI: Show". Paste the whole block into
-   `~/.aws/credentials`, replacing the old `[default]` section. These
-   credentials stop working when the session ends. Paste fresh ones at the
-   start of every session. An `InvalidClientTokenId` or `ExpiredToken` error
-   means they are stale.
-3. Check they work, and print the role ARN you need:
+- `LabRoleArn`: every function and the state machine use the lab's `LabRole`.
+- `UseCloudFront=false`: photos and logos are served straight from S3. The
+  images bucket then allows public reads, so keep nothing private in it.
 
-   ```bash
-   aws sts get-caller-identity --query Account --output text
-   # LabRoleArn is arn:aws:iam::<that account number>:role/LabRole
-   ```
+Start from the project root (the folder with this README).
 
-4. If you built the old workflow by hand in this lab account, delete its
-   seven Lambdas first (see "Clear the old workflow resources").
-5. Deploy, answering the prompts as in the table above, with
-   `LabRoleArn` set to the ARN from step 3:
+### 1. Add the lab credentials
 
-   ```bash
-   cd backend
-   sam build
-   sam deploy --guided --region us-east-1
-   ```
+Start the lab, open "AWS Details", then "AWS CLI: Show". Paste the whole block
+into `~/.aws/credentials`, replacing the old `[default]` section. The
+credentials expire with the session, so repeat this each time.
 
-   Answer `y` to "Allow SAM CLI IAM role creation". The template still
-   contains the roles for normal accounts, so the capability is required,
-   but with `LabRoleArn` set, none of them are created. The CloudFront
-   distribution takes several minutes.
-6. Load the catalog and run the frontend exactly as in steps 3 and 4 of
-   "Deploy". The loader uploads the product photos to the images bucket.
-   Run the frontend on your own machine with `npm run dev`. The stack
-   allows `http://localhost:3000` by default.
+### 2. Install the tools (first time only)
 
-The stack stays in the account between sessions. After a new session, only
-the credentials in `~/.aws/credentials` need refreshing.
+You need Python 3.12 and Node.js 20 or newer. This installs the SAM CLI and
+the Python packages inside the project:
 
-If a deploy fails:
+```bash
+python3.12 -m venv .sam-cli && .sam-cli/bin/pip install aws-sam-cli
+python3.12 -m venv backend/.venv && backend/.venv/bin/pip install -r backend/requirements-dev.txt
+```
 
-- "not authorized to perform: iam:CreateRole": `LabRoleArn` was empty.
-  Deploy again with `sam deploy --parameter-overrides LabRoleArn=arn:aws:iam::<account>:role/LabRole`.
-  `sam deploy` re-reads the other answers from `samconfig.toml`, but
-  `--parameter-overrides` replaces all of them. Pass `FrontendOrigin` and
-  `OpsEmail` again in the same option if you changed them.
-- "Function already exists": delete the hand-made workflow Lambdas (step 4).
-- The stack is in `ROLLBACK_COMPLETE`: delete it with
-  `aws cloudformation delete-stack --stack-name switchback --region us-east-1`,
-  wait for the delete to finish, fix the cause and deploy again.
-- The session ended during a deploy: CloudFormation keeps going on its own.
-  Paste fresh credentials, then check with
-  `aws cloudformation describe-stacks --stack-name switchback --region us-east-1 --query "Stacks[0].StackStatus"`.
+### 3. Deploy the backend
+
+If you built the old workflow by hand in this lab account, delete its seven
+Lambdas first (see "Clear the old workflow resources").
+
+```bash
+cd backend
+ACCOUNT=$(.venv/bin/python -c "import boto3; print(boto3.client('sts', region_name='us-east-1').get_caller_identity()['Account'])")
+../.sam-cli/bin/sam build
+../.sam-cli/bin/sam deploy \
+  --stack-name switchback --region us-east-1 \
+  --resolve-s3 --capabilities CAPABILITY_IAM \
+  --parameter-overrides \
+    LabRoleArn=arn:aws:iam::$ACCOUNT:role/LabRole \
+    UseCloudFront=false \
+    FrontendOrigin=http://localhost:3000
+```
+
+`CAPABILITY_IAM` is required because the template contains roles for normal
+accounts. With `LabRoleArn` set, none of them are created. To get an email for
+each order, add `OpsEmail=you@example.com` to the parameters and confirm the
+message SNS sends.
+
+### 4. Load the products and photos
+
+Still in `backend/`:
+
+```bash
+.venv/bin/python seed/load_seed.py --stack-name switchback \
+  --products seed/hiking_gear_products.csv
+```
+
+### 5. Run the frontend
+
+Still in `backend/`. This writes the deployed API address and Cognito client
+id into `frontend/.env.local`, replacing what is there:
+
+```bash
+.venv/bin/python - <<'EOF' > ../frontend/.env.local
+import boto3
+stack = boto3.client("cloudformation", region_name="us-east-1").describe_stacks(StackName="switchback")["Stacks"][0]
+out = {o["OutputKey"]: o["OutputValue"] for o in stack["Outputs"]}
+print(f"NEXT_PUBLIC_API_URL={out['ApiUrl']}")
+print(f"NEXT_PUBLIC_COGNITO_CLIENT_ID={out['UserPoolClientId']}")
+EOF
+cd ../frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:3000, sign up, add something to the cart and check out.
+Restart `npm run dev` whenever `.env.local` changes. To go back to the local
+stack, use the `.env.local` from "Run locally".
+
+The deployed stack stays in the account between sessions. To run the frontend
+again later, only `npm run dev` is needed. Refresh the credentials for deploy
+or seed commands.
+
+### If a deploy fails
+
+- `InvalidClientTokenId` or `ExpiredToken`: the credentials are stale (step 1).
+- "not authorized to perform: iam:CreateRole": `LabRoleArn` was not set.
+- "not authorized to perform: cloudfront:...": `UseCloudFront=false` was not set.
+- "Function already exists": delete the hand-made workflow Lambdas.
+- The stack is in `ROLLBACK_COMPLETE`: delete the `switchback` stack in the
+  CloudFormation console, fix the cause and deploy again.
 
 ## Environment variables
 
