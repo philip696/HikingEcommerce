@@ -1,0 +1,123 @@
+{
+  "Comment": "E-commerce Order Fulfillment Workflow",
+  "StartAt": "ValidateOrder",
+  "States": {
+    "ValidateOrder": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:062143621373:function:validate-order",
+      "Next": "IsOrderValid",
+      "Retry": [
+        {
+          "ErrorEquals": [
+            "Lambda.ServiceException",
+            "Lambda.SdkClientException"
+          ],
+          "IntervalSeconds": 2,
+          "MaxAttempts": 2,
+          "BackoffRate": 2
+        }
+      ]
+    },
+    "IsOrderValid": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.valid",
+          "BooleanEquals": true,
+          "Next": "CreateOrder"
+        }
+      ],
+      "Default": "PrepareInvalidOrder"
+    },
+    "PrepareInvalidOrder": {
+      "Type": "Pass",
+      "Parameters": {
+        "orderId.$": "$.orderId",
+        "status": "REJECTED",
+        "reason": "Invalid order information"
+      },
+      "Next": "NotifyFailure"
+    },
+    "CreateOrder": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:062143621373:function:create-order",
+      "Next": "CheckInventory"
+    },
+    "CheckInventory": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:062143621373:function:check-inventory",
+      "Next": "IsStockAvailable"
+    },
+    "IsStockAvailable": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.available",
+          "BooleanEquals": true,
+          "Next": "SimulatePayment"
+        }
+      ],
+      "Default": "PrepareInventoryFailure"
+    },
+    "PrepareInventoryFailure": {
+      "Type": "Pass",
+      "Parameters": {
+        "orderId.$": "$.orderId",
+        "reason.$": "$.reason",
+        "status": "FAILED"
+      },
+      "Next": "FailOrder"
+    },
+    "SimulatePayment": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:062143621373:function:simulate-payment",
+      "Next": "IsPaymentSuccessful"
+    },
+    "IsPaymentSuccessful": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.paymentSuccessful",
+          "BooleanEquals": true,
+          "Next": "ConfirmOrder"
+        }
+      ],
+      "Default": "PreparePaymentFailure"
+    },
+    "PreparePaymentFailure": {
+      "Type": "Pass",
+      "Parameters": {
+        "orderId.$": "$.orderId",
+        "reason.$": "$.reason",
+        "status": "FAILED"
+      },
+      "Next": "FailOrder"
+    },
+    "ConfirmOrder": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:062143621373:function:confirm-order",
+      "Next": "NotifySuccess"
+    },
+    "FailOrder": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:062143621373:function:fail-order",
+      "Next": "NotifyFailure"
+    },
+    "NotifySuccess": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:062143621373:function:send-notificatioin",
+      "Next": "OrderCompleted"
+    },
+    "NotifyFailure": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:us-east-1:062143621373:function:send-notificatioin",
+      "Next": "OrderFailed"
+    },
+    "OrderCompleted": {
+      "Type": "Succeed"
+    },
+    "OrderFailed": {
+      "Type": "Succeed"
+    }
+  }
+}

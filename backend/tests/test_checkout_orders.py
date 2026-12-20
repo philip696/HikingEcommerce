@@ -227,3 +227,96 @@ def test_checkout_uses_order_record_prices_and_survives_catalog_errors(stack, se
     assert body["lines"][0]["unitPriceCents"] == 18900
     assert body["lines"][0]["name"] == "Ascent 38 pack"
     assert body["totalCents"] == 2 * 18900
+
+
+# ------------------------------------------------------------------ purchase receipt email
+
+def capture_receipts(stack, monkeypatch):
+    sent = []
+    monkeypatch.setattr(stack["checkout"].sns, "publish", lambda **kw: sent.append(kw) or {"MessageId": "m"})
+    return sent
+
+
+RESULT = {
+    "checkoutId": "SB-TEST1234",
+    "totalCents": 47700,
+    "lines": [
+        {"name": "Ascent 38 pack", "brandName": "Ridgeline", "productID": "a", "quantity": 2,
+         "unitPriceCents": 18900, "status": "CONFIRMED"},
+        {"name": "Pocket stove", "brandName": "", "productID": "b", "quantity": 1,
+         "unitPriceCents": 9900, "status": "CONFIRMED"},
+        {"name": "Day Loop 22", "brandName": "Ridgeline", "productID": "c", "quantity": 3,
+         "unitPriceCents": 8900, "status": "FAILED", "reason": "Insufficient inventory"},
+    ],
+}
+ISSUED = __import__("datetime").datetime(2026, 12, 8, 14, 5, tzinfo=__import__("datetime").timezone.utc)
+
+
+def test_receipt_lists_purchases_and_total():
+    from sb_shared import receipt
+
+    subject, body = receipt.build_receipt(RESULT, customer="Ana Hiker <hiker@example.com>", issued_at=ISSUED)
+    lines = body.splitlines()
+
+    assert subject == "Your Rinjani receipt for order SB-TEST1234"
+    assert lines[0] == "Rinjani"
+    assert "Order number:  SB-TEST1234" in lines
+    assert "Order date:    8 December 2026, 14:05 UTC" in lines
+    assert "Customer:      Ana Hiker <hiker@example.com>" in lines
+    assert "Ascent 38 pack (Ridgeline)" in lines
+    # Amounts are right-aligned to the rule width.
+    width = len(receipt.RULE)
+    qty_line = next(l for l in lines if l.startswith("  Qty 2"))
+    assert qty_line.endswith("$378.00") and len(qty_line) == width
+    total_line = next(l for l in lines if l.startswith("Total paid"))
+    assert total_line.endswith("$477.00") and len(total_line) == width
+    assert any(l.startswith("Subtotal (3 items)") for l in lines)
+    assert "  Qty 3, not available: Insufficient inventory" in lines
+    assert "You were not charged for the items above." in lines
+
+
+def test_receipt_when_nothing_was_bought():
+    from sb_shared import receipt
+
+    result = {**RESULT, "totalCents": 0, "lines": [RESULT["lines"][2]]}
+    subject, body = receipt.build_receipt(result, customer="hiker@example.com", issued_at=ISSUED)
+    assert subject == "Your Rinjani order SB-TEST1234 could not be completed"
+    assert "No items were purchased, and you were not charged." in body
+    assert "Total paid" in body and "$0.00" in body
+
+
+def test_checkout_emails_a_receipt_with_shopper_email(stack, monkeypatch):
+    sent = capture_receipts(stack, monkeypatch)
+    add(stack, "ridgeline-ascent-38", 2)
+    event = api_event(route="POST /checkout", user=USER, claims={"email": "hiker@example.com"})
+    status, body = parse(stack["checkout"].lambda_handler(event, None))
+    assert status == 200
+    assert len(sent) == 1
+    assert sent[0]["Subject"] == f"Your Rinjani receipt for order {body['checkoutId']}"
+    assert "hiker@example.com" in sent[0]["Message"]
+    assert "  Qty 2 x $189.00" in sent[0]["Message"]
+    # The shopper's own subscription is filtered on this attribute.
+    assert sent[0]["MessageAttributes"] == {
+        "shopper": {"DataType": "String", "StringValue": "hiker@example.com"}}
+
+
+def test_receipt_attribute_is_lowercased_and_skipped_without_email(stack, monkeypatch):
+    sent = capture_receipts(stack, monkeypatch)
+    add(stack, "ridgeline-ascent-38", 1)
+    parse(stack["checkout"].lambda_handler(api_event(
+        route="POST /checkout", user=USER, claims={"email": "Hiker@Example.COM"}), None))
+    assert sent[-1]["MessageAttributes"]["shopper"]["StringValue"] == "hiker@example.com"
+
+    add(stack, "ridgeline-ascent-38", 1)
+    checkout(stack)
+    assert "MessageAttributes" not in sent[-1]
+
+
+def test_checkout_succeeds_even_if_receipt_cannot_be_sent(stack, monkeypatch):
+    def broken(**kwargs):
+        raise RuntimeError("SNS is down")
+    monkeypatch.setattr(stack["checkout"].sns, "publish", broken)
+    add(stack, "ridgeline-ascent-38", 1)
+    status, body = checkout(stack)
+    assert status == 200
+    assert body["lines"][0]["status"] == "CONFIRMED"

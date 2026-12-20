@@ -61,7 +61,19 @@ export function AuthForm({ mode }: { mode: Mode }) {
         )}
         <label className="flex flex-col gap-1 text-sm text-muted">
           Email
-          <input name="email" type="email" autoComplete="email" required className="field text-base" />
+          <input
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            aria-describedby={isSignUp ? "receipt-note" : undefined}
+            className="field text-base"
+          />
+          {isSignUp && (
+            <span id="receipt-note" className="text-sm">
+              Order receipts go to this address. Confirm the email from AWS Notifications to receive them.
+            </span>
+          )}
         </label>
         <label className="flex flex-col gap-1 text-sm text-muted">
           Password

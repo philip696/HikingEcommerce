@@ -5,6 +5,7 @@ import logging
 import os
 import secrets
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from typing import Any, Callable
 
 import boto3
@@ -12,13 +13,16 @@ from botocore.config import Config
 
 from sb_shared.cart import acquire_checkout_lock, read_cart, release_checkout_lock
 from sb_shared.catalog import batch_products, load_brands
-from sb_shared.http import ApiError, handler, response, user_id
+from sb_shared.http import ApiError, claims, handler, response, user_id
+from sb_shared.receipt import build_receipt
 
 logger = logging.getLogger()
 
 STATE_MACHINE_ARN = os.environ["STATE_MACHINE_ARN"]
 ORDERS_TABLE = os.environ["ORDERS_TABLE"]
 CARTS_TABLE = os.environ["CARTS_TABLE"]
+# Order notifications topic; the purchase receipt goes to the same subscribers.
+SNS_TOPIC_ARN = os.environ.get("SNS_TOPIC_ARN", "")
 MAX_PARALLEL = 10
 FALLBACK_REASON = "Order could not be processed"
 FINAL_STATUSES = ("CONFIRMED", "FAILED", "REJECTED")
@@ -33,6 +37,7 @@ sfn = boto3.client(
 )
 # Low-level client: safe to share between the worker threads.
 dynamodb = boto3.client("dynamodb")
+sns = boto3.client("sns")
 
 
 def new_checkout_id() -> str:
@@ -169,12 +174,42 @@ def _checkout(uid: str) -> dict:
     return {"checkoutId": checkout_id, "lines": lines, "totalCents": total}
 
 
+def _customer(event: dict, uid: str) -> tuple[str, str]:
+    """(how the receipt names the shopper, their lowercased email or "")."""
+    token = claims(event)
+    email = str(token.get("email") or "").strip().lower()
+    name = str(token.get("name") or "").strip()
+    if name and email:
+        return f"{name} <{email}>", email
+    return email or uid, email
+
+
+def send_receipt(result: dict, customer: str, email: str) -> None:
+    """Email the receipt to the ops subscribers and to the shopper.
+
+    One publish reaches both: ops subscriptions have no filter, and the
+    shopper's own subscription (made at sign-up) only accepts messages whose
+    "shopper" attribute is their email. Best effort: a failed email never
+    fails the checkout.
+    """
+    if not SNS_TOPIC_ARN:
+        return
+    try:
+        subject, body = build_receipt(result, customer, datetime.now(timezone.utc))
+        extra = {"MessageAttributes": {"shopper": {"DataType": "String", "StringValue": email}}} if email else {}
+        sns.publish(TopicArn=SNS_TOPIC_ARN, Subject=subject[:100], Message=body, **extra)
+    except Exception:  # noqa: BLE001 - the purchase already happened
+        logger.exception("Could not send the receipt for %s", result.get("checkoutId"))
+
+
 @handler
 def lambda_handler(event: dict) -> dict:
     uid = user_id(event)
     if not acquire_checkout_lock(uid, LOCK_SECONDS):
         raise ApiError(409, "Your cart is already being checked out. Wait a moment, then check My orders.")
     try:
-        return response(200, _checkout(uid))
+        result = _checkout(uid)
+        send_receipt(result, *_customer(event, uid))
+        return response(200, result)
     finally:
         release_checkout_lock(uid)

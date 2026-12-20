@@ -254,6 +254,14 @@ Resources:
       FunctionName: !Sub "${AWS::StackName}-pre-sign-up"
       CodeUri: pre-sign-up/
       Role: !If [UseLabRole, !Ref LabRoleArn, !Ref AWS::NoValue]
+      Environment:
+        Variables:
+          SNS_TOPIC_ARN: !Ref OrderNotificationsTopic
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action: sns:Subscribe
+              Resource: !Ref OrderNotificationsTopic
       Events:
         PreSignUp:
           Type: Cognito
@@ -356,6 +364,7 @@ Resources:
           SNS_TOPIC_ARN: !Ref OrderNotificationsTopic
       Policies:
         - SNSPublishMessagePolicy: { TopicName: !GetAtt OrderNotificationsTopic.TopicName }
+        - DynamoDBReadPolicy: { TableName: !Ref OrdersTable }
 
   OrderWorkflowLogs:
     Type: AWS::Logs::LogGroup
@@ -608,11 +617,13 @@ Resources:
       Environment:
         Variables:
           STATE_MACHINE_ARN: !Ref OrderWorkflow
+          SNS_TOPIC_ARN: !Ref OrderNotificationsTopic
       Policies:
         - DynamoDBCrudPolicy: { TableName: !Ref CartsTable }
         - DynamoDBReadPolicy: { TableName: !Ref InventoryTable }
         - DynamoDBReadPolicy: { TableName: !Ref BrandsTable }
         - DynamoDBReadPolicy: { TableName: !Ref OrdersTable }
+        - SNSPublishMessagePolicy: { TopicName: !GetAtt OrderNotificationsTopic.TopicName }
         - Statement:
             - Effect: Allow
               Action: states:StartSyncExecution

@@ -279,3 +279,50 @@ def test_workflow_marks_order_failed_when_a_middle_task_crashes(handlers, seeded
     assert result["output"]["status"] == "FAILED"
     assert result["output"]["reason"] == "Order could not be processed"
     assert order(seeded, "w-9")["status"] == "FAILED"
+
+
+# ------------------------------------------------------------------ notification email
+
+def test_notification_message_lists_order_details(load_lambda):
+    notify = load_lambda("send-notificatioin")
+    message = notify.build_message(
+        {"orderId": "o-9", "checkoutId": "SB-9", "status": "CONFIRMED", "reason": ""},
+        {"productId": "ridgeline-ascent-38", "productName": "Ascent 38 pack", "quantity": 2,
+         "unitPriceCents": 18900, "userId": "user-123"},
+    )
+    assert message.splitlines() == [
+        "Order ID: o-9",
+        "Checkout ID: SB-9",
+        "Order Status: CONFIRMED",
+        "Details: Order processing completed",
+        "Product: Ascent 38 pack (ridgeline-ascent-38)",
+        "Quantity: 2",
+        "Unit price: $189.00",
+        "Shopper ID: user-123",
+    ]
+
+
+def test_notification_message_marks_unknown_details(load_lambda):
+    notify = load_lambda("send-notificatioin")
+    message = notify.build_message({"orderId": "o-10", "status": "REJECTED",
+                                    "reason": "Invalid order information"}, {})
+    assert "Product: n/a" in message
+    assert "Quantity: n/a" in message
+    assert "Unit price: n/a" in message
+    assert "Shopper ID: n/a" in message
+
+
+def test_failed_order_email_still_has_product_details(handlers, seeded, monkeypatch):
+    sent = []
+    notify = handlers["send-notificatioin"].__globals__
+    monkeypatch.setattr(notify["sns"], "publish", lambda **kw: sent.append(kw) or {"MessageId": "m"})
+    definition = workflow_runner.load_definition()
+    workflow_runner.run(definition, handlers, {
+        "orderId": "w-mail", "productId": "ridgeline-day-loop-22", "quantity": 99,
+        "userId": "user-7", "checkoutId": "SB-M"})
+    body = sent[-1]["Message"]
+    assert "Order Status: FAILED" in body
+    assert "Details: Insufficient inventory" in body
+    assert "(ridgeline-day-loop-22)" in body
+    assert "Quantity: 99" in body
+    assert "Shopper ID: user-7" in body

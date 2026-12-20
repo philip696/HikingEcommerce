@@ -108,6 +108,30 @@ def test_fixture_catalog_is_valid():
     assert len(brands) == 5 and len(products) == 12
 
 
+def test_pre_sign_up_subscribes_the_shopper_to_their_own_receipts(load_lambda):
+    import boto3, json, os
+
+    handler = load_lambda("pre-sign-up").lambda_handler
+    event = {"request": {"userAttributes": {"email": "Hiker@Example.com"}}, "response": {}}
+    assert handler(event, None)["response"]["autoConfirmUser"] is True
+
+    sns = boto3.client("sns")
+    subs = sns.list_subscriptions_by_topic(TopicArn=os.environ["SNS_TOPIC_ARN"])["Subscriptions"]
+    assert [(s["Protocol"], s["Endpoint"]) for s in subs] == [("email", "hiker@example.com")]
+    attrs = sns.get_subscription_attributes(SubscriptionArn=subs[0]["SubscriptionArn"])["Attributes"]
+    assert json.loads(attrs["FilterPolicy"]) == {"shopper": ["hiker@example.com"]}
+
+
+def test_pre_sign_up_still_confirms_when_subscribing_fails(load_lambda, monkeypatch):
+    module = load_lambda("pre-sign-up")
+
+    def broken(**kwargs):
+        raise RuntimeError("SNS is down")
+    monkeypatch.setattr(module.sns, "subscribe", broken)
+    event = {"request": {"userAttributes": {"email": "a@b.co"}}, "response": {}}
+    assert module.lambda_handler(event, None)["response"] == {"autoConfirmUser": True, "autoVerifyEmail": True}
+
+
 def test_pre_sign_up_auto_confirms(load_lambda):
     handler = load_lambda("pre-sign-up").lambda_handler
     event = {"request": {"userAttributes": {"email": "a@b.co"}}, "response": {}}
